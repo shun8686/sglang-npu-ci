@@ -40,6 +40,7 @@ function table(head,rows){
     (rows.length?rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join(''):'<tr><td>暂无可比样本</td></tr>')+'</tbody></table></div>'
 }
 function report(page){
+  $('report').dataset.view=page
   if(page==='weekly')return weeklyPage()
   if(page==='alertsView')return alertPage()
   if(page==='cost')return costPage()

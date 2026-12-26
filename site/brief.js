@@ -84,7 +84,10 @@ function addChart(sets,format){
   const panel=document.createElement('div')
   panel.className='panel'
   panel.innerHTML='<h2>实测与基线</h2><div class="chartPick"><select id="metricPick" aria-label="指标"></select><select id="casePick" aria-label="测试配置"></select></div><p id="readout"></p><div class="scroll" id="plot"></div><small>绿色实线为实测，橙色虚线为报告基线。横轴仅列有测量的日期，点击实测点查看 Job。</small>'
-  $('report').prepend(panel)
+  const details=document.createElement('div')
+  details.className='chartDetails'
+  details.append(...$('report').childNodes)
+  $('report').replaceChildren(panel,details)
   const metric=$('metricPick'), config=$('casePick')
   for(const [k,v] of Object.entries(metricNames)){
     if(sets.some(a=>a[0].key===k))metric.add(new Option(v,k))
