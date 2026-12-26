@@ -105,3 +105,34 @@ class DashboardTests(TestCase):
             enrich_pr(rows,lambda url:{"conclusion":"failure"},lambda rid:[])
         self.assertEqual(rows[0]["first"],"failure")
         self.assertNotIn("first",rows[1])
+
+    def test_created_time(self):
+        job=[5,"nightly-4 / run (1)","success","completed","2026-12-12T16:02:00Z",
+             "2026-12-12T16:03:00Z","2026-12-12T16:00:00Z"]
+        data=collect.normalize(dict(result="success",jobs=[job]))
+        self.assertEqual(data["created"]["5"],job[-1])
+        self.assertEqual(data["waits"]["5"],120)
+
+    def test_static_registration(self):
+        import tempfile, inventory
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            path=root/"test/registered/npu"
+            path.mkdir(parents=True)
+            (path/"sample.py").write_text('raise Exception()\nregister_npu_ci(suite="nightly-a")\nregister_npu_ci(suite="other",disabled="skip")')
+            wf=root/".github/workflows"
+            wf.mkdir(parents=True)
+            (wf/"nightly-test-npu.yml").write_text("  test:\n    uses: nightly-test-npu-e2e-multi-node.yml\n    - name: glm_1p1d\n    image: set-image-config.outputs.image_a3\n")
+            with patch("inventory.subprocess.check_output",return_value="abc"):
+                info=inventory.declarations(root)
+            self.assertEqual(info["suites"],{"nightly-a":1})
+            self.assertEqual(info["targets"]["glm_1p1d"],["A3",False])
+
+    def test_pr_keywords(self):
+        import inventory, json
+        blob=json.dumps(dict(commits=[{"commit":{"message":"[NPU] GLM (#42)"}}],total_commits=1))
+        with patch("inventory.subprocess.check_output",return_value=blob),patch("inventory.Path.exists",return_value=False),patch("inventory.Path.write_text"):
+            pair=inventory.candidates([dict(sha="a"),dict(sha="b")])["a...b"]
+        self.assertEqual(pair["topics"]["42"],["glm","npu"])
+        self.assertEqual(pair["pr"],[42])

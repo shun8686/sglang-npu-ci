@@ -41,15 +41,15 @@ function brief(page){
   const rows=bad.map(d=>{
     const [reason,source]=diagnose(d.t)
     groups.set(reason,(groups.get(reason)||0)+1)
-    return [jobLink(r,d.t,esc(d.key)),reason,source,d.kind]
+    return [jobLink(r,d.t,esc(d.key)),reason,source,d.kind,regression(d)]
   })
   $('caption').textContent=date+' · '+r.sha.slice(0,8)+' · '+(labels[r.result]||r.result||'进行中')+' · 北京时间'
   const picker='<div class="line"><select id="briefDate" aria-label="简报日期">'+$('dates').innerHTML+'</select><a href="'+base+r.id+'">GitHub 运行 ↗</a></div>'
   if(page==='failures'){
     const logs=bad.filter(d=>hints[d.t[0]]).length
     $('report').innerHTML=picker+'<p>本轮 '+bad.length+' 个失败 Job，其中 '+logs+' 个有日志扫描记录。没有日志时仅使用结论和测量值。</p><div class="reason">'+[...groups].map(([key,n])=>'<span class="flag other">'+key+' × '+n+'</span>').join('')+'</div>'+
-      '<p>优先采用 GitHub 异常结论和实测 / 基线，再参考近期日志关键词。分类是排查线索，同一任务可能有多个异常。</p>'+
-      (rows.length?table(['失败 Job','分类','依据','变化'],rows):'<div class="panel">本轮未观察到失败的测试 Job。</div>')
+      '<p>优先采用 GitHub 异常结论和实测 / 基线，再参考近期日志关键词。分类是排查线索，同一任务可能有多个异常。首次失败为窗口内观测，候选 PR 来自最近七个相邻提交区间的提交信息，仅供排查。★ NPU / Ascend / CANN / HCCL / Model keywords.</p>'+
+      (rows.length?table(['失败 Job','分类','依据','变化','首次观测与候选 PR'],rows):'<div class="panel">本轮未观察到失败的测试 Job。</div>')
   }else{
     const lines=['# SGLang NPU Nightly · '+date+(r.result?'':'（进行中）'),'',
       'main · '+r.sha.slice(0,8)+' · 第 '+r.attempt+' 次尝试 · '+(labels[r.result]||r.result||'未结束'),

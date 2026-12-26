@@ -23,6 +23,15 @@ jobs:
           ref: metrics-history
           path: records
           persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: sgl-project/sglang
+          ref: main
+          path: upstream
+          sparse-checkout: |
+            test/registered/npu
+            .github/workflows
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

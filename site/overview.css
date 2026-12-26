@@ -88,3 +88,10 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
  #operations strong{font-size:16px}
  .strip{gap:1px}.tiles article{padding:12px}
 }
+#lang{margin-left:0;border:1px solid #688394;padding:4px 9px;border-radius:6px}
+#heat{border-spacing:3px;border-collapse:separate}
+#heat td{min-width:68px;font-size:12px;border-radius:5px;padding:6px}
+#heat small{color:inherit;opacity:.85}
+.level0{background:#f2f5f9;color:#7b899b}.level1{background:#dcf5ed}.level2{background:#ace5d5}.level3{background:#62c3af}.level4{background:#137f77;color:white}.level5{background:#134357;color:white}
+.prList{max-width:280px;max-height:180px;overflow:auto;white-space:normal}
+@media(max-width:600px){nav{gap:6px;padding:0 8px}nav a{font-size:12px}nav b{font-size:12px}nav i{display:none}nav{height:auto;min-height:58px}}

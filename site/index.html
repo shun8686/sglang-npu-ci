@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#17283e;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#14263c;color:white}main,nav{max-width:1180px;margin:auto;padding:0 24px}nav,.line,section,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:64px;font-size:17px}nav b{letter-spacing:.4px}nav i{background:#50dbb1;color:#13233b;padding:2px 8px;border-radius:5px;font-weight:800;font-style:normal}a{color:#225ea3;text-decoration:none}a:hover{text-decoration:underline}nav a{color:#ccd8ea;font-size:14px;margin-left:auto}h1{font-size:30px;margin:0}h2{font-size:17px;margin:0}p{margin:4px 0;color:#607088}small{font-size:12px;color:#607088}.line{justify-content:space-between;margin:26px 0 16px}button,select,input{background:white;color:inherit;border:1px solid #d5dee9;padding:8px 13px;border-radius:7px;font:inherit}button,select{cursor:pointer}.active,button:hover{background:#173654;color:white}section{align-items:stretch}article,.panel{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:18px}article{flex:1;min-width:155px}strong{display:block;font-size:29px;letter-spacing:-.6px;margin:3px 0}article div{height:5px;background:#e7edf3;border-radius:6px;overflow:hidden;margin-top:11px}article i{display:block;height:100%;background:#0a997a}.panel{margin:16px 0}.filters{gap:6px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:center;font-size:13px}td,th{border-bottom:1px solid #eef1f4;padding:9px 5px}th{color:#66758a;font-weight:500}td:first-child,th:first-child{text-align:left}td:first-child{font:13px Consolas,monospace;max-width:380px;white-space:normal;overflow-wrap:anywhere;min-width:190px}td a.cell{display:block;border-radius:5px;padding:4px;min-width:44px;font-weight:600}tr:hover{background:#f7faff}.ok{background:#daf4e9;color:#087458}.bad{background:#ffe2df;color:#b32d29}.live{background:#fff0ca;color:#895900}.other{background:#edf1f7;color:#596b83}.red{color:#bc3833}.chosen{background:#f0f5fe;font-weight:bold}.flag{padding:4px 9px;border-radius:5px;font-size:13px}footer{color:#61748c;margin:18px 0 36px}#notice{margin-bottom:16px} @media(max-width:660px){main,nav{padding:0 12px}article{min-width:44%;padding:12px}.panel{padding:10px}h1{font-size:24px}strong{font-size:24px}input{width:100%}nav{font-size:14px}}
 </style><link rel="stylesheet" href="overview.css">
-<header><nav><i>∕∕</i><b>SGLang &nbsp; / &nbsp; NPU CI</b><a href="https://github.com/sgl-project/sglang/actions/workflows/nightly-test-npu.yml">GitHub Actions ↗</a></nav></header>
+<header><nav><i>∕∕</i><b>SGLang &nbsp; / &nbsp; NPU CI</b><a href="https://github.com/sgl-project/sglang/actions/workflows/nightly-test-npu.yml">GitHub Actions ↗</a><a id="lang" href="en/index.html">English</a></nav></header>
 <main>
 <aside>
 <b>监控</b>
@@ -17,6 +17,8 @@
 <a href="#failures">失败分析</a>
 <a href="#trend">通过率趋势</a>
 <a href="#stability">稳定性</a>
+<a href="#day0">Day-0</a>
+<a href="#coverage">测试覆盖</a>
 <a href="#models">模型验证</a>
 <a href="#benchmarks">精度与性能</a>
 </aside>
@@ -41,7 +43,7 @@
 </select><input id="query" placeholder="搜索模型或 Job" aria-label="搜索"><label><input style="width:auto" type="checkbox" id="only"> 仅本轮失败</label></div></div>
 <p id="legend"></p><div class="scroll" id="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
 </div><footer id="foot"></footer></main>
-<script src="data.js"></script><script src="overview.js"></script><script src="jobs.js"></script><script src="brief.js"></script><script src="insights.js"></script><script src="reports.js"></script><script>
+<script src="extra.js"></script><script src="inventory.js"></script><script src="data.js"></script><script src="overview.js"></script><script src="jobs.js"></script><script src="brief.js"></script><script src="insights.js"></script><script src="reports.js"></script><script>
 const $=id=>document.getElementById(id), base='https://github.com/sgl-project/sglang/actions/runs/'
 const time=s=>new Date(s).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}), day=r=>time(r.date).slice(5,10)
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')

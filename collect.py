@@ -56,7 +56,7 @@ def collect():
         path = cache / f"{r['id']}.json"
         if path.exists() and r["conclusion"]:
             saved = json.loads(path.read_bytes())
-            if "waits" in saved["run"] and saved["updated"] == r["updated_at"] and saved["run"]["attempt"] == r["run_attempt"]:
+            if "created" in saved["run"] and saved["updated"] == r["updated_at"] and saved["run"]["attempt"] == r["run_attempt"]:
                 return saved["run"]
         run = snapshot(r)
         if r["conclusion"] and run["tests"]:
@@ -74,7 +74,7 @@ def collect():
 
 def normalize(run):
     tests = []
-    waits = {}
+    waits, created = {}, {}
     for jid, name, result, status, start, end, *rest in run.pop("jobs"):
         if not name.startswith(("nightly-", "multi-node")) or " / " not in name:
             continue
@@ -87,6 +87,7 @@ def normalize(run):
         if start and end:
             minutes = round((datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()/60)
         if rest and (result or status) not in ("skipped", "cancelled"):
+            created[str(jid)] = rest[0]
             waits[str(jid)] = elapsed(rest[0], start)
         tests.append([jid, key, result or status, group, minutes])
     if len({t[0] for t in tests}) != len(tests):
@@ -100,7 +101,7 @@ def normalize(run):
         raise ValueError("Check job naming rules")
     if len({t[1] for t in tests}) != len(tests):
         raise ValueError('Duplicate job names')
-    return dict(**run, tests=tests, waits=waits)
+    return dict(**run, tests=tests, waits=waits, created=created)
 
 
 
@@ -158,5 +159,12 @@ if __name__ == "__main__":
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
     Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
         + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";const hints=" + json.dumps(hints) + ";", encoding="utf8")
+    from inventory import collect_extra
+    from english import build_english
+    if "--sample" in sys.argv:
+        Path("site/extra.js").write_text("const extra={};",encoding="utf8")
+    else:
+        collect_extra(data)
+    build_english()
     for r in data:
         print(r["date"], len(r["tests"]), sum(t[2]=="success" for t in r["tests"]))

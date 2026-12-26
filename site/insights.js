@@ -53,7 +53,7 @@ function runnerPage(){
     ['等待 P95',duration(quantile(waits,.95)),'等待 ≥ 5 分钟 '+waits.filter(x=>x>=300).length+' 个'],
     ['执行 P95',duration(quantile(rows.filter(x=>x.t[4]!=null).map(x=>x.t[4]*60),.95)),'按整分钟统计'],
     ['GitHub 超时率',ratio(n,rows.length),n+' / '+rows.length+' 个 Job']
-  ])+'<h2>平台对比</h2><p>超时只计 timed_out 结论。等待时长不能直接反映设备利用率或容量。</p>'+
+  ])+heatmap(measured)+'<h2>平台对比</h2><p>超时只计 timed_out 结论。等待时长不能直接反映设备利用率或容量。</p>'+
     table(['平台','等待样本 / Job','等待 P50','等待 P95','超时数'],byGroup)+
     '<h2>等待最长的 20 个任务</h2>'+table(['Job','日期','平台','等待','执行','结果'],measured.sort((a,b)=>b.wait-a.wait).slice(0,20).map(({r,t,wait})=>[jobLink(r,t,esc(t[1])),day(r),t[3],duration(wait),t[4]==null?'—':t[4]+' 分',tag(t[2])]))
 }

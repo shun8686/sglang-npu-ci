@@ -88,3 +88,11 @@
 
 参考 [上游工作流](https://github.com/sgl-project/sglang/tree/main/.github/workflows)、[Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs)、[Artifacts API](https://docs.github.com/en/rest/actions/artifacts)、[Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
 失败分析页显示本轮日志扫描覆盖数。failure-samples.json 只保存本地首次扫描的公开 Job ID 和分类。在线构建对跨仓日志的访问可能受限，后续没有日志的记录会回退到基线和工作流结论。
+
+## 模型、测试覆盖和双语页面
+
+- [Day-0](https://shun8686.github.io/sglang-npu-ci/#day0) 使用上游 main 当前 Nightly 多机矩阵作为跟踪清单。平台按工作流镜像推断，配置按名称和所属任务解析。展示最近一次有效结果，不推断单机支持、上线日期或发布验收。
+- [测试覆盖](https://shun8686.github.io/sglang-npu-ci/#coverage) 静态解析 test/registered/npu 下直接调用 register_npu_ci 的文件与非禁用套件，不执行上游代码。仅把至少一个分片出现有效结果的同名套件计为命中。OBS 映射统计有文件关联的测试条目与去重源码路径，单独显示来源时间，不能换算为行覆盖率。
+- 失败分析在窗口内回溯至本段最早观测到的失败，最近七个相邻提交区间可展开提交标题提及的 PR。星号为平台或模型关键词匹配，不代表因果。非相邻区间仍可跳转完整差异页。
+- Runner 热力图按 Job 创建的北京时间、星期与两小时时段显示 P95，单元格标注样本数。A3、A5、多机沿用原有分组。
+- [English](https://shun8686.github.io/sglang-npu-ci/en/) 与中文共用同一数据快照。构建通过 english.py 和 en.txt 生成静态英文文件。可用 python -c "from english import build_english; build_english()" 重新生成。语言切换保留专题，筛选回到默认值。在线采集需工作流检出 upstream 子目录，本地没有上游源码时只显示其余模块。

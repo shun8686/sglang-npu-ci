@@ -5,3 +5,7 @@ verify.py
 __pycache__/
 .history/
 records/
+site/extra.js
+site/en/
+upstream/
+validate_local.py
