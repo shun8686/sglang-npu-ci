@@ -3,3 +3,4 @@ site/data.js
 preview.png
 verify.py
 __pycache__/
+.history/

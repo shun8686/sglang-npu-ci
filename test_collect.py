@@ -32,3 +32,24 @@ class DashboardTests(TestCase):
     def test_missing_feed(self, api):
         with patch("builtins.print"):
             self.assertIsNone(collect.summary("coverage"))
+
+    def test_legacy_names(self):
+        def job(jid, name):
+            return [jid, name, "success", "completed", None, None]
+        run = collect.normalize(dict(result="success", jobs=[
+            job(1, "nightly-4-npu-a3 / run (0)"),
+            job(2, "nightly-8-npu-a3 / run (0)"),
+            job(3, "nightly-acc / acc-a5"),
+            job(4, "nightly-acc / acc-a5")]))
+        keys = [t[1] for t in run["tests"]]
+        self.assertEqual(len(set(keys)), 4)
+        self.assertEqual(keys[0], "nightly-4-npu-a3 (0)")
+        self.assertIn("[id 4]", keys[-1])
+
+    @patch("collect.jobs_for")
+    def test_attempts(self, jobs):
+        j = [10, "nightly-4-npu-a3 / run (0)", "success", "completed", None, None]
+        jobs.side_effect = [[j], [[9, j[1], "failure", *j[3:]]]]
+        r = collect.snapshot(dict(id=123, created_at="now", head_sha="abc", conclusion="success", run_attempt=2))
+        self.assertEqual(r["first"][0][2], "failure")
+        self.assertEqual(r["tests"][0][2], "success")

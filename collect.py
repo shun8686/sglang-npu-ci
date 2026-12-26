@@ -1,8 +1,9 @@
-"""Generate a static seven-run snapshot. Requires gh and Python 3.11."""
+"""Generate a static 90-run snapshot. Requires gh and Python 3.11."""
 from concurrent.futures import ThreadPoolExecutor
 import json
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -10,25 +11,64 @@ BASE = "repos/sgl-project/sglang/actions/"
 
 
 def api(path, repo="sglang"):
-    return json.loads(subprocess.check_output(["gh", "api", BASE.replace("/sglang/", f"/{repo}/") + path], timeout=45))
+    url = BASE.replace("/sglang/", f"/{repo}/") + path
+    for attempt in range(3):
+        try:
+            return json.loads(subprocess.check_output(["gh", "api", url], timeout=45))
+        except subprocess.SubprocessError:
+            if attempt == 2:
+                raise
+            time.sleep(2 ** attempt)
+
+
+def jobs_for(run_id, first=False):
+    endpoint = f"runs/{run_id}/" + ("attempts/1/" if first else "") + "jobs"
+    jobs = []
+    for page in range(1, 101):
+        part = api(f"{endpoint}?per_page=100&page={page}")
+        jobs.extend([j[k] for k in ("id", "name", "conclusion", "status", "started_at",
+                                     "completed_at")] for j in part["jobs"])
+        if len(jobs) >= part["total_count"]:
+            break
+        if not part["jobs"]:
+            raise RuntimeError("Incomplete pagination")
+    if len({j[0] for j in jobs}) != part["total_count"]:
+        raise RuntimeError("Inconsistent job list")
+    return jobs
+
+
+def snapshot(r):
+    run = dict(id=r["id"], date=r["created_at"], sha=r["head_sha"],
+               result=r["conclusion"], attempt=r["run_attempt"])
+    latest = jobs_for(r["id"])
+    if run["attempt"] > 1:
+        run["first"] = normalize(dict(run, result=None, jobs=jobs_for(r["id"], True)))["tests"]
+    return normalize(dict(run, jobs=latest))
 
 
 def collect():
-    runs = api("workflows/nightly-test-npu.yml/runs?event=schedule&branch=main&per_page=7")
-    for r in runs["workflow_runs"]:
-        jobs = []
-        for page in range(1, 101):
-            part = api(f"runs/{r['id']}/jobs?filter=latest&per_page=100&page={page}")
-            jobs.extend([j[k] for k in ("id", "name", "conclusion", "status", "started_at",
-                                         "completed_at")] for j in part["jobs"])
-            if len(jobs) >= part["total_count"]:
-                break
-            if not part["jobs"]:
-                raise RuntimeError("Incomplete pagination")
-        if not jobs or len({j[0] for j in jobs}) != part["total_count"]:
-            raise RuntimeError("Inconsistent job list")
-        yield dict(id=r["id"], date=r["created_at"], sha=r["head_sha"],
-                   result=r["conclusion"], attempt=r["run_attempt"], jobs=jobs)
+    runs = api("workflows/nightly-test-npu.yml/runs?event=schedule&branch=main&per_page=90")
+    cache = Path(".history")
+    cache.mkdir(exist_ok=True)
+
+    def fetch(r):
+        path = cache / f"{r['id']}.json"
+        if path.exists() and r["conclusion"]:
+            saved = json.loads(path.read_bytes())
+            if saved["updated"] == r["updated_at"] and saved["run"]["attempt"] == r["run_attempt"]:
+                return saved["run"]
+        run = snapshot(r)
+        if r["conclusion"] and run["tests"]:
+            path.write_text(json.dumps(dict(updated=r["updated_at"], run=run)), encoding="utf8")
+        return run
+
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        data = list(pool.map(fetch, runs["workflow_runs"]))
+    keep = {str(r["id"]) for r in data}
+    for path in cache.glob("*.json"):
+        if path.stem.isdigit() and path.stem not in keep:
+            path.unlink()
+    return data
 
 
 def normalize(run):
@@ -36,13 +76,22 @@ def normalize(run):
     for jid, name, result, status, start, end in run.pop("jobs"):
         if not name.startswith(("nightly-", "multi-node")) or " / " not in name:
             continue
-        key = name.split(" / ")[-1]
+        parent, key = name.rsplit(" / ", 1)
+        if key == "run" or key.startswith("run ("):
+            key = parent + key[3:]
         group = ("多机" if name.startswith("multi-node") else
                  "A5" if "-a5" in key else "A3" if "-a3" in key else "其他")
         minutes = None
         if start and end:
             minutes = round((datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()/60)
         tests.append([jid, key, result or status, group, minutes])
+    if len({t[0] for t in tests}) != len(tests):
+        raise ValueError("Duplicate job ids")
+    repeated = {t[1] for t in tests if sum(x[1] == t[1] for x in tests) > 1}
+    for t in tests:
+        if t[1] in repeated:
+            t[1] += f" [id {t[0]}]"
+
     if run["result"] == "success" and not tests:
         raise ValueError("Check job naming rules")
     if len({t[1] for t in tests}) != len(tests):
@@ -87,12 +136,12 @@ def overview():
 if __name__ == "__main__":
     raw = ([json.loads(p.read_bytes()) for p in sorted(Path(".").glob("night-*.json"))]
            if "--sample" in sys.argv else collect())
-    data = sorted(map(normalize, raw), key=lambda r: r["date"])
+    data = sorted((normalize(r) if "jobs" in r else r for r in raw), key=lambda r: r["date"])
     if not data:
         raise ValueError("No scheduled runs")
     feeds = {} if "--sample" in sys.argv else overview()
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
-    Path("site/data.js").write_text("const runs=" + json.dumps(data, ensure_ascii=False)
+    Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
         + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";", encoding="utf8")
     for r in data:
         print(r["date"], len(r["tests"]), sum(t[2]=="success" for t in r["tests"]))

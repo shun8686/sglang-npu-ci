@@ -22,6 +22,11 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest
+      - uses: actions/cache@v4
+        with:
+          path: .history
+          key: nightly-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: nightly-v1-
       - run: python collect.py
         env:
           GH_TOKEN: ${{ github.token }}

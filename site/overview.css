@@ -17,3 +17,26 @@ summary{cursor:pointer;color:#225ea3;margin-top:10px}
 #matrix,#workflows{scroll-margin-top:16px}
 @media(max-width:850px){#feeds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#feeds{grid-template-columns:1fr}.alert{grid-template-columns:108px 1fr}.alert small{grid-column:2}.alert small:empty{display:none}}
+[hidden]{display:none!important}
+main{position:relative;padding-left:206px;max-width:1390px}
+aside{position:absolute;left:20px;top:0;width:164px;display:flex;flex-direction:column;gap:4px;background:white;border:1px solid #dfe5ec;border-radius:12px;padding:12px}
+aside b{font-size:12px;color:#708093;padding:9px 12px 4px}
+aside a{padding:10px 12px;color:#384a60;border-radius:7px;font-weight:500}
+aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:none;font-weight:600}
+.family{margin-top:24px}
+#report td:first-child{width:47%}
+#grid td:first-child,#grid th:first-child{position:sticky;left:0;background:white;min-width:260px;z-index:1}
+#grid td.chosen{background:#e4eeff}
+#grid .scroll{max-height:72vh}
+#grid th{position:sticky;top:0;background:#fff;z-index:2}
+#grid th:first-child{z-index:3}
+#grid th.chosen{background:#e4eeff}
+#report circle:hover{fill:#173654;r:6px}
+@media(max-width:1000px){
+ main{padding:0 16px}
+ aside{position:static;width:100%;flex-direction:row;flex-wrap:wrap;padding:6px;margin:12px 0;gap:2px}
+ aside a{padding:7px 10px}
+ aside b{display:none}
+ #grid td:first-child,#grid th:first-child{min-width:124px;max-width:124px}
+ #report td:first-child{min-width:140px}
+}

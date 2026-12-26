@@ -4,26 +4,47 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#17283e;font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}header{background:#14263c;color:white}main,nav{max-width:1180px;margin:auto;padding:0 24px}nav,.line,section,.filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:64px;font-size:17px}nav b{letter-spacing:.4px}nav i{background:#50dbb1;color:#13233b;padding:2px 8px;border-radius:5px;font-weight:800;font-style:normal}a{color:#225ea3;text-decoration:none}a:hover{text-decoration:underline}nav a{color:#ccd8ea;font-size:14px;margin-left:auto}h1{font-size:30px;margin:0}h2{font-size:17px;margin:0}p{margin:4px 0;color:#607088}small{font-size:12px;color:#607088}.line{justify-content:space-between;margin:26px 0 16px}button,select,input{background:white;color:inherit;border:1px solid #d5dee9;padding:8px 13px;border-radius:7px;font:inherit}button,select{cursor:pointer}.active,button:hover{background:#173654;color:white}section{align-items:stretch}article,.panel{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:18px}article{flex:1;min-width:155px}strong{display:block;font-size:29px;letter-spacing:-.6px;margin:3px 0}article div{height:5px;background:#e7edf3;border-radius:6px;overflow:hidden;margin-top:11px}article i{display:block;height:100%;background:#0a997a}.panel{margin:16px 0}.filters{gap:6px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:center;font-size:13px}td,th{border-bottom:1px solid #eef1f4;padding:9px 5px}th{color:#66758a;font-weight:500}td:first-child,th:first-child{text-align:left}td:first-child{font:13px Consolas,monospace;max-width:380px;white-space:normal;overflow-wrap:anywhere;min-width:190px}td a.cell{display:block;border-radius:5px;padding:4px;min-width:44px;font-weight:600}tr:hover{background:#f7faff}.ok{background:#daf4e9;color:#087458}.bad{background:#ffe2df;color:#b32d29}.live{background:#fff0ca;color:#895900}.other{background:#edf1f7;color:#596b83}.red{color:#bc3833}.chosen{background:#f0f5fe;font-weight:bold}.flag{padding:4px 9px;border-radius:5px;font-size:13px}footer{color:#61748c;margin:18px 0 36px}#notice{margin-bottom:16px} @media(max-width:660px){main,nav{padding:0 12px}article{min-width:44%;padding:12px}.panel{padding:10px}h1{font-size:24px}strong{font-size:24px}input{width:100%}nav{font-size:14px}}
 </style><link rel="stylesheet" href="overview.css">
 <header><nav><i>∕∕</i><b>SGLang &nbsp; / &nbsp; NPU CI</b><a href="https://github.com/sgl-project/sglang/actions/workflows/nightly-test-npu.yml">GitHub Actions ↗</a></nav></header>
-<main><div class="jump"><div><a href="#nightly">Nightly</a><a href="#workflows">工作流总览</a><a href="#matrix">测试矩阵</a></div><small id="updated"></small></div><div class="line"><div><h1 id="nightly">Nightly 健康度</h1><p id="info"></p></div><select aria-label="选择运行日期" id="dates"></select></div>
+<main>
+<aside>
+<b>监控</b>
+<a href="#nightly">运行总览</a>
+<a href="#workflows">工作流</a>
+<a href="#matrix">测试矩阵</a>
+<b>分析</b>
+<a href="#trend">通过率趋势</a>
+<a href="#stability">稳定性</a>
+<a href="#models">模型验证</a>
+</aside>
+<div class="jump"><small id="updated"></small><select id="range" aria-label="历史窗口"><option value="7">最近 7 轮</option><option value="30" selected>最近 30 轮</option><option value="90">最近 90 轮</option></select></div>
+<div id="analysis" hidden>
+<div class="line"><h1 id="title"></h1><select id="scope" aria-label="平台"><option>全部</option><option>A3</option><option>A5</option><option>多机</option></select></div>
+<p id="caption"></p><div id="report"></div>
+</div>
+<div id="night">
+<div class="line"><div><h1 id="nightly">Nightly 健康度</h1><p id="info"></p></div><select aria-label="选择运行日期" id="dates"></select></div>
 <div id="notice"></div><section id="cards"></section>
 <div class="panel"><h2>需要关注</h2><p id="alertNote"></p><div id="alerts"></div></div>
-<div class="line" id="workflows"><div><h2>工作流总览</h2><p>独立于 Nightly 日期 · 色条为最近 14 次运行，右侧最新。PR 按运行次数统计，成功可能只执行了检查步骤。</p></div></div>
-<div id="feeds"></div><div class="line" id="matrix"><h2>Nightly 明细</h2><a href="#nightly">返回顶部 ↑</a></div>
+</div><div id="flow"><div class="line" id="workflows"><div><h2>工作流总览</h2><p>独立于 Nightly 日期 · 色条为最近 14 次运行，右侧最新。PR 按运行次数统计，成功可能只执行了检查步骤。</p></div></div>
+<div id="feeds"></div></div><div id="grid"><div class="line" id="matrix"><h2>Nightly 明细</h2><a href="#nightly">返回顶部 ↑</a></div>
 <div class="panel"><div class="line" style="margin-top:0"><h2>测试 Job 趋势</h2><div class="filters"><button class="active">全部</button><button>A3</button><button>A5</button><button>多机</button><input id="query" placeholder="搜索模型或 Job" aria-label="搜索"><label><input style="width:auto" type="checkbox" id="only"> 仅本轮失败</label></div></div>
-<p id="legend"></p><div class="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
-<footer id="foot"></footer></main>
-<script src="data.js"></script><script src="overview.js"></script><script>
+<p id="legend"></p><div class="scroll" id="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
+</div><footer id="foot"></footer></main>
+<script src="data.js"></script><script src="overview.js"></script><script src="reports.js"></script><script>
 const $=id=>document.getElementById(id), base='https://github.com/sgl-project/sglang/actions/runs/'
 const time=s=>new Date(s).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}), day=r=>time(r.date).slice(5,10)
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const fail=s=>['failure','timed_out','startup_failure'].includes(s)
 const cls=s=>fail(s)?'bad':s==='success'?'ok':['queued','waiting','in_progress','pending'].includes(s)?'live':'other'
+let runs=archive.slice(-30)
 let group='全部',idx=runs.findLastIndex(r=>r.result)
+function dates(){
 if(idx<0)idx=runs.length-1
 $('dates').innerHTML=runs.map((r,i)=>'<option value="'+i+'">'+time(r.date).slice(0,10)+' · '+(labels[r.result]||r.result||'未结束')+'</option>').reverse().join('')
 $('dates').value=idx
 $('dates').onchange=e=>{idx=Number(e.target.value);render()}
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelector('.active').className='';b.className='active';group=b.textContent;render()})
+}
+dates()
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelector('.filters .active').className='';b.className='active';group=b.textContent;render()})
 $('query').oninput=$('only').onchange=render
 function render(){
 const r=runs[idx],last=runs.at(-1),url=base+r.id
@@ -45,6 +66,7 @@ return '<td class="'+(idx===i?'chosen':'')+'">'+(t?'<a class="cell '+cls(s)+'" h
 }).join('')+'<td>'+(current(k)?.[4]!=null?current(k)[4]+' min':'—')+'</td></tr>').join('')||'<tr><td>没有匹配项</td></tr>'
 $('foot').textContent='快照 '+time(stamp)+' 北京时间 · * 未结束 · 最新尝试 · 通过率 = 通过 / (通过 + 失败类) · 仅统计已识别的测试分片和多机任务，未含汇总、构建及未展开的矩阵。'
 }
+startReports()
 drawFeeds()
 render()
 </script></html>
