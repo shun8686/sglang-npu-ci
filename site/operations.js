@@ -49,18 +49,34 @@ function costPage(){
       return [jobLink(x.r,x.t,esc(x.t[1])),[...new Set(a.map(y=>y.cards))].join('/'),[...new Set(a.map(y=>y.source))].join('/'),a.length,roundH(a),roundH(a.filter(y=>fail(y.t[2])))]
     }))
 }
+function alertMetric(c){
+  if(!c)return '—'
+  const [,,value,limit,ref,delta,miss,warn,n]=c
+  const signal=[miss?tx('未达标','Baseline miss'):'',warn?tx('回退','Regression'):''].filter(Boolean).join(' + ')
+  const history=ref==null?tx('历史不足','Short history')+' (n='+n+')':tx('中位数','Median')+' '+Number(ref.toFixed(4))
+  const change=delta==null?'':' ('+(delta>0?'+':'')+delta.toFixed(1)+'%)'
+  const status=signal?' <span class="flag bad">'+signal+'</span>':delta==null?'':' ✓'
+  return '<strong>'+value+'</strong>'+status+'<br><small>'+tx('基线','Baseline')+' '+(limit??'—')+
+    '</small><br><small>'+history+change+'</small>'
+}
 function alertPage(){
   const checks=runs.slice().reverse().flatMap(r=>(r.checks||[]).map(c=>({r,c})))
   const misses=checks.filter(x=>x.c[6]), drift=checks.filter(x=>x.c[7])
-  $('caption').textContent=tx('每个指标独立检查。历史参照取相同任务、配置 CANN 和基线下最近 7 次成功正值的中位数，至少 5 次。吞吐降幅超过 5% 或延迟升幅超过 10% 时提示。仅在看板内提示。','Per metric. Reference is the median of up to 7 prior positive measurements from successful jobs with the same name, configured CANN and baseline. At least 5 required. Flags throughput drops over 5% or latency increases over 10%. Dashboard only.')
-  const rows=checks.sort((a,b)=>Number(b.c[6]||b.c[7])-Number(a.c[6]||a.c[7]))
+  $('caption').textContent=tx('每行代表一次 Job 执行，各指标独立判断。历史参照取相同任务、配置 CANN 和基线下最近 7 次成功正值的中位数，至少 5 次。吞吐降幅超过 5% 或延迟升幅超过 10% 时提示。仅在看板内提示。','One row per job execution. Metrics are checked independently. Reference is the median of up to 7 prior positive measurements from successful jobs with the same name, configured CANN and baseline. At least 5 required. Flags throughput drops over 5% or latency increases over 10%. Dashboard only.')
+  const metrics=['ttft','tpot','throughput']
+  const groups=new Map()
+  for(const {r,c} of checks){
+    const key=r.id+':'+c[0]
+    if(!groups.has(key))groups.set(key,{r,t:r.tests.find(t=>t[0]===c[0]),values:{},alert:false})
+    const row=groups.get(key)
+    row.values[c[1]]=c
+    row.alert ||= c[6]||c[7]
+  }
+  const rows=[...groups.values()].sort((a,b)=>Number(b.alert)-Number(a.alert))
   $('report').innerHTML=tiles([[tx('指标观测','Observations'),checks.length,'TTFT / TPOT / throughput'],[tx('基线未达标','Baseline misses'),misses.length,tx('报告阈值','Reported threshold')],[tx('历史回退','Regressions'),checks.some(x=>x.c[5]!=null)?drift.length:'—',tx('相对中位数','vs median')],[tx('历史可比','Comparable'),checks.filter(x=>x.c[5]!=null).length,tx('至少五个样本','5+ samples')]])+
-    table(['Job',tx('日期','Date'),tx('指标','Metric'),tx('实测','Measured'),tx('基线','Baseline'),tx('历史中位数','Median'),tx('变化','Change'),tx('判断','Signal')],rows.map(({r,c})=>{
-      const [id,k,value,limit,ref,delta,miss,warn,n]=c
-      const t=r.tests.find(x=>x[0]===id)
-      const signal=[miss?tx('基线','Baseline'):'',warn?tx('回退','Regression'):''].filter(Boolean).join(' + ')
-      return [jobLink(r,t,esc(t[1])),day(r),metricNames[k],value,limit??'—',ref==null?'n='+n: +ref.toFixed(4),delta==null?'—':delta.toFixed(1)+'%',signal?'<span class="flag bad">'+signal+'</span>':delta==null?tx('历史不足','Short history'):'✓']
-    }))
+    table(['Job',tx('日期','Date'),...metrics.map(k=>metricNames[k])],rows.map(({r,t,values})=>[
+      jobLink(r,t,esc(t[1])),day(r),...metrics.map(k=>alertMetric(values[k]))
+    ]))
 }
 function cann(r){
   const c=r.config?.cann||{}
