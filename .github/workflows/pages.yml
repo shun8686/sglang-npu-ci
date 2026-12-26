@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: metrics-history
+          path: records
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -30,9 +35,34 @@ jobs:
       - run: python collect.py
         env:
           GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: measurements
+          path: records/*.json
+          retention-days: 1
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+  archive:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: metrics-history
+      - uses: actions/download-artifact@v4
+        with:
+          name: measurements
+      - name: Save changed monthly records
+        run: |
+          git add -- [0-9][0-9][0-9][0-9]-[0-9][0-9].json
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Update NPU measurements'
+            git push origin HEAD:metrics-history
+          fi
   deploy:
     needs: build
     runs-on: ubuntu-latest

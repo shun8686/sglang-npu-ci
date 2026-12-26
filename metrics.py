@@ -44,6 +44,10 @@ def measurements(runs, api):
     for path in [Path("baseline-samples.json"), cache]:
         if path.exists():
             result.update(json.loads(path.read_bytes()))
+    for month in {r["date"][:7] for r in runs}:
+        stored = Path("records") / f"{month}.json"
+        if stored.exists():
+            result.update({k: v["sample"] for k, v in json.loads(stored.read_bytes()).items()})
     valid = {str(t[0]) for r in runs for t in r["tests"]}
     result = {k: v for k, v in result.items() if k in valid}
     missed = 0

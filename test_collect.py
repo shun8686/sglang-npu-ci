@@ -77,3 +77,31 @@ class DashboardTests(TestCase):
         self.assertEqual(classify(b"AssertionError: score too low"),"assert")
         self.assertEqual(classify(b"ModuleNotFoundError: No module named sample"),"dependency")
         self.assertEqual(classify(b"Run test"),"unknown")
+
+    def test_wait_boundaries(self):
+        from insights import elapsed
+        self.assertEqual(elapsed("2026-12-25T23:59:55Z", "2026-12-26T00:00:03Z"), 8)
+        self.assertIsNone(elapsed(None, "2026-12-26T00:00:03Z"))
+        self.assertIsNone(elapsed("2026-12-26T00:01:00Z", "2026-12-26T00:00:03Z"))
+
+    def test_archive_is_incremental(self):
+        from insights import archive_metrics
+        import tempfile, json
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            run = dict(id=1, date="2026-12-25T16:00:00Z", sha="a", tests=[[2,"model","success"]])
+            sample = {"2":{"values":{"accuracy":0.9}}}
+            archive_metrics([run],sample,path)
+            archive_metrics([run],sample,path)
+            run["tests"] = [[3,"second","success"]]
+            archive_metrics([run],{"3":{"values":{"accuracy":0}}},path)
+            self.assertEqual(set(json.loads((path/"2026-12.json").read_bytes())),{"2","3"})
+
+    def test_pr_attempt(self):
+        from insights import enrich_pr
+        rows=[dict(id=10, attempt=2, result="success"),dict(id=11,attempt=1,result="action_required")]
+        with patch("insights.Path.exists",return_value=False),patch("insights.Path.write_text"):
+            enrich_pr(rows,lambda url:{"conclusion":"failure"},lambda rid:[])
+        self.assertEqual(rows[0]["first"],"failure")
+        self.assertNotIn("first",rows[1])

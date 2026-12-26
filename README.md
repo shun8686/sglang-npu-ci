@@ -1,5 +1,13 @@
 # SGLang NPU CI 看板方案
 
+## PR、Runner 和归档
+
+[PR CI](https://shun8686.github.io/sglang-npu-ci/#pr) 统计最近 100 次 pull_request 运行。最新结果为 success、failure 或 timed_out 的运行计入有效分母。重跑按 run_attempt 大于 1 统计，不把新提交当作重跑。首跑仅使用可取得的首次有效结论，待审批、取消和缺失状态不计入。总历时是 created_at 至 updated_at 的近似值。慢任务来自最多 20 次最近有效运行的最新 Job，包含检查和构建。不能据此推断所有 PR 实际在 NPU 执行的用例通过率。
+
+[Runner 等待](https://shun8686.github.io/sglang-npu-ci/#runners) 对已返回成功或失败结论的 Nightly 测试 Job 计算 created_at 到 started_at 的秒数。无时间或时间倒置时不计入等待分布。分位数使用最近秩法，执行时间沿用分钟精度。无法从等待推断物理卡利用率。超时率只统计 GitHub timed_out。
+
+[指标历史](https://github.com/shun8686/sglang-npu-ci/tree/metrics-history) 按 UTC 月份和 Job ID 存储已采集的非空指标、基线及测试来源。构建先读取历史分支并合并新数据，仅归档任务持有仓库内容写权限，在 main 构建时按变更提交月度 JSON。页面读取最近 90 轮，更早的数据可在分支查看。归档无法补回过期且从未采集的测量值。
+
 ## 每日简报与失败分析
 
 [每日简报](https://shun8686.github.io/sglang-npu-ci/#daily) 以北京时间选择 Nightly 运行，默认显示最近完成的一轮。简报随数据刷新生成，可复制或下载 Markdown，不会自动发送。所选日期与测试矩阵、首页和失败分析同步。
@@ -32,7 +40,7 @@
 - Nightly 异常按选中日期往前查所选 7、30 或 90 轮窗口内同名 Job。仅成功与失败类参与比较，略过缺测、取消和跳过。首个样本失败单独标记。代码差异链接仅用于排查。
 - 工作流总览独立显示最近 100 次 PR 运行、10 次 Release 标签推送和各 14 次 main 定时运行（PR 巡检、Nightly 镜像、精准选测基线、算子）。色条最多 14 次，详情按新到旧展开。PR 计数不去重，可能包含仅通过门禁的运行。镜像和基线只反映工作流结论。
 - 附加来源不可用时单独标记，核心 Nightly 采集失败时保留上次发布。页面打开时如快照超过两小时会提示。运行 python -m unittest 检查采集口径。
-- 下文包含后续规划。长期归档、PR 首跑、完整的单机精度性能与真实覆盖率尚未上线。
+- 下文包含后续规划。完整的单机精度性能与真实覆盖率尚未上线。
 
 ## 目标和边界
 

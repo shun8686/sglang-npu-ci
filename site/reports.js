@@ -19,10 +19,10 @@ function route(){
   for(const a of tabs)a.classList.toggle('selected',a===tab)
   $('night').hidden=page!=='nightly'
   $('flow').hidden=page!=='workflows'
-  $('range').hidden=page==='workflows'
+  $('range').hidden=['workflows','pr'].includes(page)
   $('grid').hidden=page!=='matrix'
   $('analysis').hidden=['nightly','workflows','matrix'].includes(page)
-  $('scope').hidden=['models','benchmarks','daily','failures'].includes(page)
+  $('scope').hidden=['models','benchmarks','daily','failures','pr'].includes(page)
   $('title').textContent=tab.textContent
   if(!$('analysis').hidden)report(page)
   if(page==='matrix')focusColumn()
@@ -40,6 +40,8 @@ function table(head,rows){
     (rows.length?rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join(''):'<tr><td>暂无可比样本</td></tr>')+'</tbody></table></div>'
 }
 function report(page){
+  if(page==='pr')return prPage()
+  if(page==='runners')return runnerPage()
   const list=runs.filter(r=>r.result)
   if(page==='daily'||page==='failures')return brief(page)
   if(page==='benchmarks')return benchmarks(runs)

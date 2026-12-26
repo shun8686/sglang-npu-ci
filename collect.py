@@ -1,6 +1,7 @@
 """Generate a static 90-run snapshot. Requires gh and Python 3.11."""
 from concurrent.futures import ThreadPoolExecutor
 import json
+from insights import elapsed, enrich_pr, archive_metrics
 import subprocess
 import sys
 import time
@@ -27,7 +28,7 @@ def jobs_for(run_id, first=False):
     for page in range(1, 101):
         part = api(f"{endpoint}?per_page=100&page={page}")
         jobs.extend([j[k] for k in ("id", "name", "conclusion", "status", "started_at",
-                                     "completed_at")] for j in part["jobs"])
+                                     "completed_at", "created_at")] for j in part["jobs"])
         if len(jobs) >= part["total_count"]:
             break
         if not part["jobs"]:
@@ -55,7 +56,7 @@ def collect():
         path = cache / f"{r['id']}.json"
         if path.exists() and r["conclusion"]:
             saved = json.loads(path.read_bytes())
-            if saved["updated"] == r["updated_at"] and saved["run"]["attempt"] == r["run_attempt"]:
+            if "waits" in saved["run"] and saved["updated"] == r["updated_at"] and saved["run"]["attempt"] == r["run_attempt"]:
                 return saved["run"]
         run = snapshot(r)
         if r["conclusion"] and run["tests"]:
@@ -73,7 +74,8 @@ def collect():
 
 def normalize(run):
     tests = []
-    for jid, name, result, status, start, end in run.pop("jobs"):
+    waits = {}
+    for jid, name, result, status, start, end, *rest in run.pop("jobs"):
         if not name.startswith(("nightly-", "multi-node")) or " / " not in name:
             continue
         parent, key = name.rsplit(" / ", 1)
@@ -84,6 +86,8 @@ def normalize(run):
         minutes = None
         if start and end:
             minutes = round((datetime.fromisoformat(end)-datetime.fromisoformat(start)).total_seconds()/60)
+        if rest and (result or status) not in ("skipped", "cancelled"):
+            waits[str(jid)] = elapsed(rest[0], start)
         tests.append([jid, key, result or status, group, minutes])
     if len({t[0] for t in tests}) != len(tests):
         raise ValueError("Duplicate job ids")
@@ -96,7 +100,7 @@ def normalize(run):
         raise ValueError("Check job naming rules")
     if len({t[1] for t in tests}) != len(tests):
         raise ValueError('Duplicate job names')
-    return dict(**run, tests=tests)
+    return dict(**run, tests=tests, waits=waits)
 
 
 
@@ -120,6 +124,7 @@ def summary(key):
     try:
         items = api(path, repo)["workflow_runs"]
         return [dict(id=r["id"], date=r["created_at"], sha=r["head_sha"][:8],
+                     seconds=elapsed(r["created_at"],r.get("updated_at")) if r.get("updated_at") and r["conclusion"] else None,
                      result=r["conclusion"] or r["status"], attempt=r["run_attempt"],
                      pr=(r["pull_requests"] or [{}])[0].get("number") if key == "pr" else None)
                 for r in items]
@@ -146,6 +151,10 @@ if __name__ == "__main__":
     feeds = {} if "--sample" in sys.argv else overview()
     if feeds and not any(feeds.values()):
         raise RuntimeError('All workflow feeds unavailable. Keep previous deployment.')
+    if feeds.get("pr"):
+        enrich_pr(feeds["pr"], api, jobs_for)
+    if samples:
+        archive_metrics(data, samples)
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
     Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
         + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";const hints=" + json.dumps(hints) + ";", encoding="utf8")

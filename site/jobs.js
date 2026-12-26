@@ -62,6 +62,7 @@ function benchmarks(list){
           return [jobLink(x.r,x.t,esc(x.t[1]))+'<details><summary>'+a.length+' 次测量</summary>'+history+'</details>',day(x.r)+(x.r.result?'':' *'),format(key,x.value),format(key,x.limit),badge(x)]
         }))
     }).join('')||''
+  $('report').insertAdjacentHTML('beforeend','<a href="https://github.com/shun8686/sglang-npu-ci/tree/metrics-history">查看按月归档的原始数值 ↗</a>')
   if(sets.length)addChart(sets,format)
   if(!sets.length)$('report').innerHTML+='<p>暂无可读取的测量值。</p>'
 }
