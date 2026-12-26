@@ -35,7 +35,10 @@ def signal(jid):
 
 def signals(data):
     cache = Path(".history/signals.json")
-    old = json.loads(cache.read_bytes()) if cache.exists() else {}
+    seed = Path("failure-samples.json")
+    old = json.loads(seed.read_bytes()) if seed.exists() else {}
+    if cache.exists():
+        old.update(json.loads(cache.read_bytes()))
     ids = [str(t[0]) for r in reversed(data[-7:]) for t in r["tests"] if t[2] == "failure"]
     out = {jid: old[jid] for jid in ids if jid in old}
     pending = [jid for jid in ids if jid not in out][:18]

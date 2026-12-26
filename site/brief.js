@@ -46,7 +46,8 @@ function brief(page){
   $('caption').textContent=date+' · '+r.sha.slice(0,8)+' · '+(labels[r.result]||r.result||'进行中')+' · 北京时间'
   const picker='<div class="line"><select id="briefDate" aria-label="简报日期">'+$('dates').innerHTML+'</select><a href="'+base+r.id+'">GitHub 运行 ↗</a></div>'
   if(page==='failures'){
-    $('report').innerHTML=picker+'<div class="reason">'+[...groups].map(([key,n])=>'<span class="flag other">'+key+' × '+n+'</span>').join('')+'</div>'+
+    const logs=bad.filter(d=>hints[d.t[0]]).length
+    $('report').innerHTML=picker+'<p>本轮 '+bad.length+' 个失败 Job，其中 '+logs+' 个有日志扫描记录。没有日志时仅使用结论和测量值。</p><div class="reason">'+[...groups].map(([key,n])=>'<span class="flag other">'+key+' × '+n+'</span>').join('')+'</div>'+
       '<p>优先采用 GitHub 异常结论和实测 / 基线，再参考近期日志关键词。分类是排查线索，同一任务可能有多个异常。</p>'+
       (rows.length?table(['失败 Job','分类','依据','变化'],rows):'<div class="panel">本轮未观察到失败的测试 Job。</div>')
   }else{

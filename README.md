@@ -79,3 +79,4 @@
 - 第 4 周起按权限与数据质量排期。CI 维护者负责采集和口径，模型负责人维护目标矩阵，基础设施团队提供资源汇总。先小范围验证告警，再决定是否接入自动处置。
 
 参考 [上游工作流](https://github.com/sgl-project/sglang/tree/main/.github/workflows)、[Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs)、[Artifacts API](https://docs.github.com/en/rest/actions/artifacts)、[Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+失败分析页显示本轮日志扫描覆盖数。failure-samples.json 只保存本地首次扫描的公开 Job ID 和分类。在线构建对跨仓日志的访问可能受限，后续没有日志的记录会回退到基线和工作流结论。
