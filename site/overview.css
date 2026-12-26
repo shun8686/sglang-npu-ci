@@ -40,3 +40,7 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
  #grid td:first-child,#grid th:first-child{min-width:124px;max-width:124px}
  #report td:first-child{min-width:140px}
 }
+.count{white-space:nowrap;background:#edf2f7;padding:2px 5px;border-radius:4px;display:inline-block}
+#report details p{white-space:normal;font-family:"Segoe UI",sans-serif}
+#report details .flag{display:inline-block}
+#grid .filters{max-width:100%}

@@ -14,6 +14,7 @@
 <a href="#trend">通过率趋势</a>
 <a href="#stability">稳定性</a>
 <a href="#models">模型验证</a>
+<a href="#benchmarks">精度与性能</a>
 </aside>
 <div class="jump"><small id="updated"></small><select id="range" aria-label="历史窗口"><option value="7">最近 7 轮</option><option value="30" selected>最近 30 轮</option><option value="90">最近 90 轮</option></select></div>
 <div id="analysis" hidden>
@@ -25,11 +26,17 @@
 <div id="notice"></div><section id="cards"></section>
 <div class="panel"><h2>需要关注</h2><p id="alertNote"></p><div id="alerts"></div></div>
 </div><div id="flow"><div class="line" id="workflows"><div><h2>工作流总览</h2><p>独立于 Nightly 日期 · 色条为最近 14 次运行，右侧最新。PR 按运行次数统计，成功可能只执行了检查步骤。</p></div></div>
-<div id="feeds"></div></div><div id="grid"><div class="line" id="matrix"><h2>Nightly 明细</h2><a href="#nightly">返回顶部 ↑</a></div>
-<div class="panel"><div class="line" style="margin-top:0"><h2>测试 Job 趋势</h2><div class="filters"><button class="active">全部</button><button>A3</button><button>A5</button><button>多机</button><input id="query" placeholder="搜索模型或 Job" aria-label="搜索"><label><input style="width:auto" type="checkbox" id="only"> 仅本轮失败</label></div></div>
+<div id="feeds"></div></div><div id="grid"><div class="line" id="matrix"><h2>Nightly 明细</h2><select id="matrixDate" aria-label="矩阵日期"></select></div>
+<div class="panel"><div class="line" style="margin-top:0"><h2>测试 Job 趋势</h2><div class="filters"><button class="active">全部</button><button>A3</button><button>A5</button><button>多机</button><select id="order" aria-label="Job 排序">
+<option value="default">平台 / 类型 / 卡数</option>
+<option value="failure">本轮失败优先</option>
+<option value="count">失败次数从多到少</option>
+<option value="duration">本轮耗时从长到短</option>
+<option value="name">名称自然顺序</option>
+</select><input id="query" placeholder="搜索模型或 Job" aria-label="搜索"><label><input style="width:auto" type="checkbox" id="only"> 仅本轮失败</label></div></div>
 <p id="legend"></p><div class="scroll" id="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
 </div><footer id="foot"></footer></main>
-<script src="data.js"></script><script src="overview.js"></script><script src="reports.js"></script><script>
+<script src="data.js"></script><script src="overview.js"></script><script src="jobs.js"></script><script src="reports.js"></script><script>
 const $=id=>document.getElementById(id), base='https://github.com/sgl-project/sglang/actions/runs/'
 const time=s=>new Date(s).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}), day=r=>time(r.date).slice(5,10)
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -40,12 +47,13 @@ let group='全部',idx=runs.findLastIndex(r=>r.result)
 function dates(){
 if(idx<0)idx=runs.length-1
 $('dates').innerHTML=runs.map((r,i)=>'<option value="'+i+'">'+time(r.date).slice(0,10)+' · '+(labels[r.result]||r.result||'未结束')+'</option>').reverse().join('')
-$('dates').value=idx
-$('dates').onchange=e=>{idx=Number(e.target.value);render()}
+$('matrixDate').innerHTML=$('dates').innerHTML
+$('matrixDate').value=$('dates').value=idx
+$('matrixDate').onchange=$('dates').onchange=e=>{idx=Number(e.target.value); dates();render();focusColumn()}
 }
 dates()
 document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{document.querySelector('.filters .active').className='';b.className='active';group=b.textContent;render()})
-$('query').oninput=$('only').onchange=render
+$('order').onchange=$('query').oninput=$('only').onchange=render
 function render(){
 const r=runs[idx],last=runs.at(-1),url=base+r.id
 $('info').innerHTML='main · '+r.sha.slice(0,8)+' · 第 '+r.attempt+' 次尝试 &nbsp; <a href="'+url+'">查看整轮 ↗</a>'
@@ -54,19 +62,19 @@ $('cards').innerHTML=['全部','A3','A5','多机'].map(g=>{
 let a=r.tests.filter(t=>g==='全部'||t[3]===g),n=a.filter(t=>fail(t[2])).length,k=a.filter(t=>t[2]==='success').length,p=k+n?Math.round(1000*k/(k+n))/10:null
 return '<article>'+(g==='全部'?'测试 Job 通过率':g==='多机'?'多机 E2E':g+' 单机')+'<strong>'+(p===null?'—':p+'%')+'</strong><small>'+k+' 通过 &nbsp; <span class="red">'+n+' 失败</span> · '+(a.length-k-n)+' 其他</small><div><i style="width:'+(p||0)+'%"></i></div></article>'
 }).join('')
-const maps=runs.map(x=>new Map(x.tests.map(t=>[t[1],t]))),keys=[...new Set(maps.flatMap(m=>[...m.keys()]))]
+const maps=runs.map(x=>new Map(x.tests.map(t=>[t[1],t])))
 drawChanges(maps,idx)
-const current=k=>maps[idx].get(k),rank=k=>fail(current(k)?.[2])?0:current(k)?1:2
-const rows=keys.filter(k=>(group==='全部'||maps.find(m=>m.has(k)).get(k)[3]===group)&&k.toLowerCase().includes($('query').value.trim().toLowerCase())&&(!$('only').checked||rank(k)===0)).sort((a,b)=>rank(a)-rank(b)||a.localeCompare(b))
-$('legend').textContent=rows.length+' 行 · 本轮失败优先 · 点击状态查看 Job · — 表示未观测到 · 筛选仅影响表格'
-$('head').innerHTML='<tr><th>Job / 分片</th>'+runs.map((x,i)=>'<th class="'+(idx===i?'chosen':'')+'">'+day(x)+(x.result?'':' *')+'</th>').join('')+'<th>所选耗时</th></tr>'
-$('body').innerHTML=rows.map(k=>'<tr><td>'+esc(k)+'</td>'+maps.map((m,i)=>{
+const current=k=>maps[idx].get(k)
+const rows=sortedJobs(maps,idx)
+$('legend').textContent=rows.length+' 行 · '+day(r)+' · '+$('order').selectedOptions[0].text+' · 点击状态查看 Job · — 表示未观测到'
+$('head').innerHTML='<tr><th>Job / 分片 · 窗口失败数</th>'+runs.map((x,i)=>'<th class="'+(idx===i?'chosen':'')+'">'+day(x)+(x.result?'':' *')+'</th>').join('')+'<th>所选耗时</th></tr>'
+$('body').innerHTML=rows.map(k=>'<tr><td>'+esc(k)+' <small class="count">'+maps.filter(m=>fail(m.get(k)?.[2])).length+' 败</small></td>'+maps.map((m,i)=>{
 let t=m.get(k),s=t?.[2]
 return '<td class="'+(idx===i?'chosen':'')+'">'+(t?'<a class="cell '+cls(s)+'" href="'+base+runs[i].id+'/job/'+t[0]+'" title="'+s+'">'+(s==='success'?'通过':s==='failure'?'失败':s==='in_progress'?'运行中':s)+'</a>':'—')+'</td>'
 }).join('')+'<td>'+(current(k)?.[4]!=null?current(k)[4]+' min':'—')+'</td></tr>').join('')||'<tr><td>没有匹配项</td></tr>'
 $('foot').textContent='快照 '+time(stamp)+' 北京时间 · * 未结束 · 最新尝试 · 通过率 = 通过 / (通过 + 失败类) · 仅统计已识别的测试分片和多机任务，未含汇总、构建及未展开的矩阵。'
 }
-startReports()
 drawFeeds()
 render()
+startReports()
 </script></html>

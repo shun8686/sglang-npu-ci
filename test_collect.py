@@ -53,3 +53,20 @@ class DashboardTests(TestCase):
         r = collect.snapshot(dict(id=123, created_at="now", head_sha="abc", conclusion="success", run_attempt=2))
         self.assertEqual(r["first"][0][2], "failure")
         self.assertEqual(r["tests"][0][2], "success")
+
+    def test_numeric_metrics_only(self):
+        import io, zipfile
+        from metrics import extract
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("a/metrics.json", '{"metrics":{"accuracy":0.91,"tpot":true,"ttft":"x","debug":1},"baselines":{"accuracy":0.9}}')
+            z.writestr("logs.txt", "unrelated")
+        self.assertEqual(extract(buf.getvalue()), {"values":{"accuracy":0.91},"baseline":{"accuracy":0.9}})
+
+    def test_empty_metrics(self):
+        import io, zipfile
+        from metrics import extract
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("metrics.json", '{"metrics":{},"status":"fail"}')
+        self.assertEqual(extract(buf.getvalue())["values"], {})

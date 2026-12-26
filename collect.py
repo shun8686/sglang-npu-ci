@@ -139,9 +139,11 @@ if __name__ == "__main__":
     data = sorted((normalize(r) if "jobs" in r else r for r in raw), key=lambda r: r["date"])
     if not data:
         raise ValueError("No scheduled runs")
+    from metrics import measurements
+    samples = {} if '--sample' in sys.argv else measurements(data, api)
     feeds = {} if "--sample" in sys.argv else overview()
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
     Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
-        + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";", encoding="utf8")
+        + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";", encoding="utf8")
     for r in data:
         print(r["date"], len(r["tests"]), sum(t[2]=="success" for t in r["tests"]))

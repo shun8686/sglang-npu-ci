@@ -49,7 +49,7 @@ function changes(history, index){
     const kind=!bad?'恢复':!prev?'首次观测失败':count===1?'新增失败':'连续失败 × '+count
     result.push({key,t,kind,good,bad})
   }
-  return result.sort((a,b)=>Number(b.bad)-Number(a.bad))
+  return result.sort((a,b)=>Number(b.bad)-Number(a.bad)||jobCompare(a.t,b.t))
 }
 function drawChanges(history,index){
   const r=runs[index], diff=changes(history,index)
