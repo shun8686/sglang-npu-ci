@@ -1,0 +1,48 @@
+# SGLang NPU CI 看板方案
+
+## 目标和边界
+
+值班同学打开首页，30 秒内能判断哪一轮异常、哪个分片首次变红、是否需要找模型或基础设施负责人，并能跳到对应 Actions Job。贡献者能查 PR 实际跑了哪些测试。版本负责人能查目标环境最近一次通过的精度、性能和镜像组合。
+
+参考 [ROCm Summary](https://rocm.github.io/sglang-ci/summary/) 的摘要、专题和 Needs attention。NPU 首页优先展示异常、单机与多机差异、数据新鲜度。保留 UTC 与北京时间切换的设计，原型统一用北京时间。建议独立仓库 sglang-npu-ci，先只读 sgl-project/sglang，二期接 sgl-project/sgl-kernel-npu。无需占用 NPU Runner。
+
+## 交付状态
+
+运行 python collect.py 生成 site/data.js 后，可离线打开 site/index.html。原型只实现 main 定时 Nightly 最近 7 次、最新结果、A3/A5 单机与多机、分片矩阵、筛选、耗时及 Job 链接。点击日期下拉切换摘要，表格筛选不改变摘要。模型可在多机 Job 名中搜索，单机分片无法据此推断全部模型。源码检查基于本地 sglang 05be8e4ea8，运行结果按各自 SHA。[访问个人看板](https://shun8686.github.io/sglang-npu-ci/)。
+
+2026-12-20 至 25 日六轮均失败，153/180 测试 Job 通过。12 月 25 日 27/30，单机 A3 12/14、A5 1/1、多机 14/15。26 日采样时仍在跑。12 月 24 日有重跑，不能用最新结果推断首跑稳定性。可复核 [25 日运行](https://github.com/sgl-project/sglang/actions/runs/51621171189) 和 [24 日运行](https://github.com/sgl-project/sglang/actions/runs/51377200404)。
+
+## 页面与依赖
+
+|优先级与入口|显示内容|数据源和前置工作|
+|---|---|---|
+|P0 /summary/|最后完成与正在运行分开。新增失败、持续失败、恢复、超时、数据过期。每卡给分子分母和详情链接|原型位于根目录。上线时按相同任务最近两次可比执行判定变化，缺样本显示未知|
+|P0 /nightly/|7/30 天矩阵、分片耗时、失败排行、最后一次成功 SHA、变更区间|nightly-test-npu.yml 和 nightly-test-npu-e2e-multi-node.yml。多机由父流程调用，避免重复计数。奇偶日任务按实际计划比对|
+|P0 /pr/|PR、提交、首跑与最终结果、取消、排队、耗时 P50/P95、慢分片|pr-test-npu.yml、full-test-npu.yml、nightly-pr-test-npu.yml 分开。后者每天两次定时跑，不算开发者 PR。按 PR + head SHA + workflow 去重，保留历史尝试|
+|P0 /images/|Nightly 和 Release 构建状态、最后成功时间与 SHA|release-docker-npu-nightly.yml、release-docker-npu.yml。镜像可拉取、实际使用的 digest 和版本须另外验证|
+|P0 /coverage/|精准选测基线任务是否成功、最新时间|coverage-collection-npu.yml 委托 PR 流程发布到 OBS。验证授权、更新时间和文件格式后再显示映射规模。代码行覆盖率另需覆盖报告|
+|P1 /models/|按模型、量化、卡数、单机/多机、PD 分离、HiCache、任务类型查最近通过、失败、未测|test/registered/npu 下的注册信息 + 实际执行清单。Day-0 需维护目标模型、负责人、必过配置和期限。注册、实跑、达标分三列|
+|P1 /benchmarks/|精度分数、阈值、吞吐、TTFT、TPOT、趋势与回退|先验证成功样本的 metrics.json，缺字段逐步补齐。按模型版本、数据集、精度、拓扑、并发、输入输出长度、缓存、软硬件分组|
+|P1 /kernel/ 与 /diffusion/|依赖仓每日构建、算子测试、扩散一致性失败|sgl-kernel-npu 的 daily-build-test.yml、daily-test-kernels.yml，主仓 ci-failure-monitor-diffusion-npu.yml。只有能对应实际 wheel 版本时才关联故障|
+|P2 /runners/|排队和超时趋势先行，在线率、卡利用率、设备异常后补|Job 创建到启动仅近似等待，依赖等待另标。真实容量需资源池管理员提供脱敏汇总。禁止公开节点标识|
+|P2 通知与定位|失败聚类、责任人、飞书日报、候选 PR、可选二分|先由人工校验分类准确率。代码变更列表只作为线索。通知、重跑和二分需单独的写权限、预算及授权|
+
+## 数据与部署
+
+1. 当前 Python 标准库 + gh 每次读 7 个 run，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每小时第 17、47 分钟计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。当前无长期归档。
+2. 正式版按 updated_at 增量采集并回扫最近 48 小时，重新检查未结束和重跑的 run。PR 先拉 run，再对变更项读 jobs。处理分页、限流退避和重试。每天补漏，连续两次未刷新显示过期。按月压缩归档到独立数据分支，单独授予归档任务写权限。Pages 仅发布最近 30 天详情、90 天趋势和月汇总，按需加载。避免源仓修改触发循环。
+3. 事实表主键 repo + run_id + attempt + job_id，保留 event、head_sha、status、conclusion、各时间戳和来源 URL。稳定任务键采用 workflow + suite + platform + topology + partition + case_id，改名维护别名。原型按名称末段匹配，正式版应检测重名和未解析项，防止静默丢数据。
+4. 原型通过率 = success / (success + failure + timed_out + startup_failure + action_required)，取消、跳过、未完成不进分母，分母为零显示未知。正式版把审批阻塞与执行失败分开。整轮结论取 GitHub 原值。全量首跑、重跑恢复、最终通过分别统计。同 SHA 重跑恢复是疑似不稳定信号，不能直接归因。
+5. 报告建议新增小型 npu-result-v1.json，字段包括 schema_version、case_id、status、model_revision、dataset、hardware、cards、topology、image_digest、cann、torch_npu、kernel_version、workload、metrics、units、baselines、direction、failure_stage。失败也上传状态。现有 Kimi dummy 失败样本 metrics 和 baselines 为空，显示无测量，禁止填零。部分测试 artifact 只保留 7 天，应尽早采集。仅提取白名单数字和枚举，不公开原包、日志、机器名或内部地址。跨仓下载先验证 Actions 读取权限，必要时用限仓只读 GitHub App。
+6. 建议同配置最近 7 次有效测量中位数作为观察基准，至少 5 个样本，吞吐降超 5% 或延迟升超 10% 连续两次才提示，精度采用套件原阈值。版本切换标记断点。阈值需用历史数据校准，初期不作为合并门禁。
+
+## 上线步骤与验收
+
+- 将本目录作为独立仓库根目录，保留 .github/workflows/pages.yml、collect.py 和 site/。本地样本 night-*.json、verify.py 和 preview.png 可不发布。仓库 Settings → Pages → Source 选择 GitHub Actions，main 分支手动运行 NPU dashboard。预期入口 https://shun8686.github.io/sglang-npu-ci/ 。检查组织 Pages 政策、跨仓读取、部署环境限制及 Actions 版本兼容性。尚未在目标组织执行。
+- 本地刷新需 Python 3.11+ 和已登录的 gh，运行 python collect.py。python collect.py --sample 使用本地固定样本（仓库未附带）。verify.py 需要 Playwright 和 Edge，针对固定样本测试。正式部署前增加无数据、重跑、分页、取消、跳过、任务重名及字段漂移测试。
+- 估算按一名熟悉 CI 的工程师，权限等待另计。第 1 周用 3–5 人日完成 Pages、异常列表、PR 和镜像摘要、基线新鲜度。抽查至少 3 轮与 Actions 逐项一致，无重复统计，失败可一步跳转。
+- 第 2–3 周用 5–10 人日完成历史归档、首跑与重跑、模型清单和一组精度与性能试点。验收要求能从曲线追到测试配置和原始运行，缺失数据不产生回退。
+- 第 4 周起按权限与数据质量排期。CI 维护者负责采集和口径，模型负责人维护目标矩阵，基础设施团队提供资源汇总。先小范围验证告警，再决定是否接入自动处置。
+
+参考 [上游工作流](https://github.com/sgl-project/sglang/tree/main/.github/workflows)、[Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs)、[Artifacts API](https://docs.github.com/en/rest/actions/artifacts)、[Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
+
