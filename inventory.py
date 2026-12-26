@@ -104,5 +104,5 @@ def candidates(data):
 def collect_extra(data,root=Path("upstream")):
     info=declarations(root) if root.exists() else {}
     info.update(mapping=selection(),links=candidates(data))
-    Path("site/extra.js").write_text("const extra="+json.dumps(info)+";",encoding="utf8")
     print("Inventory",info.get("files"),len(info.get("targets",{})),info["mapping"],len(info["links"]))
+    return info

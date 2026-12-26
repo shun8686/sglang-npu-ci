@@ -28,6 +28,10 @@ function drawFeeds(){
       '<div class="bars">'+history+'</div><p>'+stats+'</p><small>最近成功　'+(good?'<a href="'+root(key)+good.id+'">'+shortTime(good)+'</a>':'窗口内无')+'</small>'+
       '<details><summary>查看 '+list.length+' 次运行</summary><div class="records">'+rows+'</div></details></article>'
   }).join('')
+  updateTimestamp()
+}
+
+function updateTimestamp(){
   $('updated').textContent = '北京时间 · '+time(stamp).slice(0,16)+' 更新'
   if(Date.now()-Date.parse(stamp)>7200000) $('updated').textContent+=' · 数据超过 2 小时未更新'
 }

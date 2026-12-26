@@ -162,14 +162,17 @@ if __name__ == "__main__":
         archive_metrics(data, samples)
     publish(data, samples)
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
-    Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
-        + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";const hints=" + json.dumps(hints) + ";", encoding="utf8")
     from inventory import collect_extra
     from english import build_english
-    if "--sample" in sys.argv:
-        Path("site/extra.js").write_text("const extra={};",encoding="utf8")
-    else:
-        collect_extra(data)
+    extra = {} if "--sample" in sys.argv else collect_extra(data)
+    snapshot = dict(archive=data, stamp=stamp, feeds=feeds, samples=samples, hints=hints, extra=extra)
+    payload = json.dumps(snapshot, ensure_ascii=False, allow_nan=False)
+    # The script supports offline viewing. Live updates read the same snapshot as JSON.
+    Path("site/extra.js").write_text("let extra=" + json.dumps(extra) + ";", encoding="utf8")
+    initial = {k: v for k, v in snapshot.items() if k != "extra"}
+    Path("site/data.js").write_text("let {archive,stamp,feeds,samples,hints}=" + json.dumps(initial, ensure_ascii=False) + ";", encoding="utf8")
+    Path("site/snapshot.json").write_text(payload, encoding="utf8")
+    Path("site/version.json").write_text(json.dumps(stamp), encoding="utf8")
     build_english()
     for r in data:
         print(r["date"], len(r["tests"]), sum(t[2]=="success" for t in r["tests"]))

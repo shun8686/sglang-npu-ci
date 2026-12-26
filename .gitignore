@@ -1,5 +1,7 @@
 night-*.json
 site/data.js
+site/version.json
+site/snapshot.json
 preview.png
 verify.py
 __pycache__/

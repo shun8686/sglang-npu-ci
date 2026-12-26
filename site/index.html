@@ -51,7 +51,8 @@
 </select><input id="query" placeholder="搜索模型或 Job" aria-label="搜索"><label><input style="width:auto" type="checkbox" id="only"> 仅本轮失败</label></div></div>
 <p id="legend"></p><div class="scroll" id="scroll"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
 </div><footer id="foot"></footer></main>
-<script src="extra.js"></script><script src="inventory.js"></script><script src="data.js"></script><script src="overview.js"></script><script src="jobs.js"></script><script src="brief.js"></script><script src="insights.js"></script><script src="operations.js"></script><script src="reports.js"></script><script>
+<script src="extra.js"></script><script src="inventory.js"></script><script src="data.js"></script><script src="overview.js"></script><script src="jobs.js"></script><script src="brief.js"></script><script src="insights.js"></script><script src="operations.js"></script><script src="reports.js"></script><script src="refresh.js"></script><script>
+localizeArchive(archive)
 const $=id=>document.getElementById(id), base='https://github.com/sgl-project/sglang/actions/runs/'
 const time=s=>new Date(s).toLocaleString('sv-SE',{timeZone:'Asia/Shanghai'}), day=r=>time(r.date).slice(5,10)
 const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -94,4 +95,5 @@ themeSetup()
 drawFeeds()
 render()
 startReports()
+startRefresh()
 </script></html>
