@@ -24,10 +24,27 @@ summary{cursor:pointer;color:#225ea3;margin-top:10px}
  --gap:clamp(14px,1.15vw,28px);
 }
 main{position:relative;padding-left:calc(var(--edge) + var(--rail) + var(--gap))}
-aside{width:var(--rail);display:flex;flex-direction:column;gap:4px;background:white;border:1px solid #dfe5ec;border-radius:12px;padding:12px}
-aside b{font-size:12px;color:#708093;padding:9px 12px 4px}
-aside a{padding:10px 12px;color:#384a60;border-radius:7px;font-weight:500}
-aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:none;font-weight:600}
+aside{width:var(--rail);display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.navGroup{
+ display:flex;flex-direction:column;flex:none;gap:2px;
+ border:1px solid var(--border);border-radius:12px;
+ background:var(--surface);padding:0 7px 7px;overflow:hidden
+}
+.monitor{--surface:#f6fcfb;--border:#b9ddd6;--band:#d5f2eb;--ink:#075d53;--accent:#087766}
+.analytics{--surface:#f7faff;--border:#c5d7f0;--band:#deebff;--ink:#204e92;--accent:#2a5eaa}
+.navGroup b{
+ display:flex;align-items:center;gap:9px;margin:0 -7px 5px;padding:10px 15px;
+ background:var(--band);color:var(--ink);border-bottom:1px solid var(--border);
+ font-size:14px;font-weight:700;letter-spacing:.05em
+}
+.navGroup svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.navGroup a{padding:7px 12px;color:#34485f;border-radius:7px;font-weight:500;text-decoration:none}
+.navGroup a:hover{background:var(--band);color:var(--ink)}
+.navGroup a.selected{background:var(--accent);color:white;font-weight:600}
+.navGroup a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.dark .monitor{--surface:#142e32;--border:#285752;--band:#18443f;--ink:#8bead3;--accent:#106957}
+.dark .analytics{--surface:#172a43;--border:#304f77;--band:#1f3c62;--ink:#b4d4ff;--accent:#305e9f}
+.dark .navGroup a:not(:hover):not(.selected){color:#d9e5f4}
 .family{margin-top:24px}
 #report td:first-child{width:47%}
 #grid td:first-child,#grid th:first-child{position:sticky;left:0;background:white;min-width:260px;z-index:1}
@@ -39,9 +56,10 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
 #report circle:hover{fill:#173654;r:6px}
 @media(max-width:1000px){
  main{padding:0 16px}
- aside{position:static;width:100%;flex-direction:row;flex-wrap:wrap;padding:6px;margin:12px 0;gap:2px}
- aside a{padding:7px 10px}
- aside b{display:none}
+ aside{position:static;width:100%;margin:12px 0;gap:10px}
+ .navGroup{flex-flow:row wrap;padding:0 5px 5px}
+ .navGroup b{flex-basis:calc(100% + 10px);margin:0 -5px 2px;padding:5px 10px;font-size:13px}
+ .navGroup a{padding:5px 8px;font-size:13px}
  #grid td:first-child,#grid th:first-child{min-width:124px;max-width:124px}
  #report td:first-child{min-width:140px}
 }
@@ -105,19 +123,18 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
 #report .chartPick label{min-width:0;max-width:100%}
 #report .chartPick label select{max-width:96%}
 #report a[download]{padding:8px 12px;border-radius:7px;background:#e4f5f2;color:#05695d}
-aside a{padding:7px 12px}
 @media(min-width:1001px){aside{position:fixed;left:var(--edge);top:82px;max-height:calc(100vh - 96px);overflow:auto}}
 .dark{color-scheme:dark}
 .dark body{background:#101924;color:#e5effa}
 .dark header{background:#101e2f;border-bottom:1px solid #2a3c51}
-.dark :is(.panel,article,aside,select,input,button,#dailyText,#grid th,#grid td:first-child,#summary a,#operations a){background:#192738;border-color:#304256;color:#e2edf6}
-.dark :is(p,small,th,footer,aside b,.jump){color:#a9bfd5}
+.dark :is(.panel,article,select,input,button,#dailyText,#grid th,#grid td:first-child,#summary a,#operations a){background:#192738;border-color:#304256;color:#e2edf6}
+.dark :is(p,small,th,footer,.jump){color:#a9bfd5}
 .dark :is(a,summary){color:#8dc7ff}
 .dark :is(#summary,#operations) strong{color:#edf5ff}
 .dark :is(td,th,.alert,.record){border-color:#304256}
 .dark :is(.count,.other,.level0){background:#283a50;color:#bccfe4}
 .dark :is(article div,.bin div){background:#34485b}
-.dark :is(aside a.selected,aside a:hover,button.active,button:hover,#report a[download]){background:#124840;color:#93efda}
+.dark :is(button.active,button:hover,#report a[download]){background:#124840;color:#93efda}
 .dark tr:hover,.dark #grid .chosen{background:#223d55}
 .dark :is(.red){color:#ff9a94}
 .dark .bad{background:#522e36;color:#ffb7ae}
@@ -168,7 +185,7 @@ aside a{padding:7px 12px}
  table,td:first-child,#heat td{font-size:14px}
  article,.panel{padding:22px}
  #summary a,#operations a{padding:20px}
- aside a{padding:9px 14px}
+ .navGroup a{padding:8px 14px}
  .alert{padding:13px 0}
  #night>.panel{padding:22px 24px}
  #alerts a{font-size:14px}
