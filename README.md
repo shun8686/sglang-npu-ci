@@ -22,7 +22,7 @@
 
 [精度与性能](https://shun8686.github.io/sglang-npu-ci/#benchmarks) 读取最近七轮可用的多机 GPQA 和性能报告，按 Job ID 缓存数值。星号标出尚未结束的轮次。按测试配置和指标取最近有效读数。精度和吞吐越高越好，TTFT 与 TPOT 越低越好。单项比较只依据报告基线，测试环境可能变化。吞吐原值可能是请求或 token 吞吐，不能直接横向比较。
 
-只处理不超过 8 MB 的归档和 64 KiB 的单个 metrics.json。跳过缺失、过期、未授权或无法匹配当前尝试的报告，不读取节点日志。baseline-samples.json 保存首批脱敏数值，后续按可用权限增量采集。没有有效读数的报告单独计数。缓存失效时只能从首批数据和仍可访问的报告重建。
+只处理不超过 8 MB 的归档和 64 KiB 的单个 metrics.json。跳过缺失、过期、未授权或无法匹配当前尝试的报告，不读取节点日志。baseline-samples.json 保存首批脱敏数值，后续按可用权限增量采集。没有有效读数的报告单独计数。缓存失效时会从月度归档、首批数据和仍可访问的报告重建。
 
 ## 历史分析
 
@@ -71,7 +71,7 @@
 
 ## 数据与部署
 
-1. 当前 Python 标准库 + gh 每次读取 90 个 run 的元数据，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每小时第 17、47 分钟计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。当前无长期归档。
+1. 当前 Python 标准库 + gh 每次读取 90 个 run 的元数据，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每小时第 17、47 分钟计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。精度与性能数值已按月归档。PR 与 Nightly 的完整 Job 明细仍按窗口展示。
 2. 正式版按 updated_at 增量采集并回扫最近 48 小时，重新检查未结束和重跑的 run。PR 先拉 run，再对变更项读 jobs。处理分页、限流退避和重试。每天补漏，连续两次未刷新显示过期。按月压缩归档到独立数据分支，单独授予归档任务写权限。Pages 仅发布最近 30 天详情、90 天趋势和月汇总，按需加载。避免源仓修改触发循环。
 3. 事实表主键 repo + run_id + attempt + job_id，保留 event、head_sha、status、conclusion、各时间戳和来源 URL。稳定任务键采用 workflow + suite + platform + topology + partition + case_id，改名维护别名。历史分片按名称末段匹配，正式版应检测重名和未解析项，防止静默丢数据。
 4. 原型通过率 = success / (success + failure + timed_out + startup_failure)，取消、跳过、未完成不进分母，分母为零显示未知。正式版把审批阻塞与执行失败分开。整轮结论取 GitHub 原值。全量首跑、重跑恢复、最终通过分别统计。同 SHA 重跑恢复是疑似不稳定信号，不能直接归因。
@@ -80,7 +80,7 @@
 
 ## 上线步骤与验收
 
-- 将本目录作为独立仓库根目录，保留 .github/workflows/pages.yml、collect.py 和 site/。本地样本 night-*.json、verify.py 和 preview.png 可不发布。仓库 Settings → Pages → Source 选择 GitHub Actions，main 分支手动运行 NPU dashboard。预期入口 https://shun8686.github.io/sglang-npu-ci/ 。检查组织 Pages 政策、跨仓读取、部署环境限制及 Actions 版本兼容性。尚未在目标组织执行。
+- 将本目录作为独立仓库根目录，保留仓库中所有已跟踪文件并先准备 metrics-history 分支。本地样本 night-*.json、verify.py 和 preview.png 可不发布。仓库 Settings → Pages → Source 选择 GitHub Actions，main 分支手动运行 NPU dashboard。预期入口 https://shun8686.github.io/sglang-npu-ci/ 。检查组织 Pages 政策、跨仓读取、部署环境限制及 Actions 版本兼容性。尚未在目标组织执行。
 - 本地刷新需 Python 3.11+ 和已登录的 gh，运行 python collect.py。python collect.py --sample 使用本地固定样本（仓库未附带）。verify.py 需要 Playwright 和 Edge，针对固定样本测试。正式部署前增加无数据、重跑、分页、取消、跳过、任务重名及字段漂移测试。
 - 估算按一名熟悉 CI 的工程师，权限等待另计。原计划第 1 周用 3–5 人日完成 Pages、异常列表、PR 和镜像摘要、基线新鲜度。抽查至少 3 轮与 Actions 逐项一致，无重复统计，失败可一步跳转。
 - 第 2–3 周用 5–10 人日完成历史归档、首跑与重跑、模型清单和一组精度与性能试点。验收要求能从曲线追到测试配置和原始运行，缺失数据不产生回退。
