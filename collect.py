@@ -140,10 +140,14 @@ if __name__ == "__main__":
     if not data:
         raise ValueError("No scheduled runs")
     from metrics import measurements
+    from signals_ci import signals
+    hints = {} if '--sample' in sys.argv else signals(data)
     samples = {} if '--sample' in sys.argv else measurements(data, api)
     feeds = {} if "--sample" in sys.argv else overview()
+    if feeds and not any(feeds.values()):
+        raise RuntimeError('All workflow feeds unavailable. Keep previous deployment.')
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
     Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
-        + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";", encoding="utf8")
+        + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";const hints=" + json.dumps(hints) + ";", encoding="utf8")
     for r in data:
         print(r["date"], len(r["tests"]), sum(t[2]=="success" for t in r["tests"]))

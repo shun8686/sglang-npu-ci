@@ -22,7 +22,7 @@ function route(){
   $('range').hidden=page==='workflows'
   $('grid').hidden=page!=='matrix'
   $('analysis').hidden=['nightly','workflows','matrix'].includes(page)
-  $('scope').hidden=['models','benchmarks'].includes(page)
+  $('scope').hidden=['models','benchmarks','daily','failures'].includes(page)
   $('title').textContent=tab.textContent
   if(!$('analysis').hidden)report(page)
   if(page==='matrix')focusColumn()
@@ -41,6 +41,7 @@ function table(head,rows){
 }
 function report(page){
   const list=runs.filter(r=>r.result)
+  if(page==='daily'||page==='failures')return brief(page)
   if(page==='benchmarks')return benchmarks(runs)
   const subset=t=>page==='models'||$('scope').value==='全部'||t[3]===$('scope').value
   const records=list.map(r=>({r,tests:r.tests.filter(subset)}))

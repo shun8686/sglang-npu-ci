@@ -44,3 +44,18 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
 #report details p{white-space:normal;font-family:"Segoe UI",sans-serif}
 #report details .flag{display:inline-block}
 #grid .filters{max-width:100%}
+#summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+#summary a{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:16px 20px}
+#summary a:hover{border-color:#078373;text-decoration:none}
+#summary strong{color:#19334b;font-size:21px}
+.reason,.chartPick{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.chartPick select{min-width:0;max-width:100%}
+#casePick{flex:1}
+#dailyText{background:white;border:1px solid #dfe5ec;border-radius:12px;padding:22px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85}
+@media(max-width:680px){
+ #summary{grid-template-columns:1fr;gap:6px}
+ #summary a{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px}
+ #summary strong{font-size:15px}
+ #summary small{width:100%}
+ #casePick{flex-basis:100%}
+}

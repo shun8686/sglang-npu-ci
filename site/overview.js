@@ -53,6 +53,7 @@ function changes(history, index){
 }
 function drawChanges(history,index){
   const r=runs[index], diff=changes(history,index)
+  drawSummary(r,diff)
   $('alerts').innerHTML=diff.map(({key,t,kind,good,bad})=>{
     const from=good&&runs[good.i]
     const compare=bad&&from&&from.sha!==r.sha?'<a href="https://github.com/sgl-project/sglang/compare/'+from.sha+'...'+r.sha+'">'+from.sha.slice(0,8)+' → '+r.sha.slice(0,8)+' ↗</a>':''

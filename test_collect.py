@@ -70,3 +70,10 @@ class DashboardTests(TestCase):
         with zipfile.ZipFile(buf, "w") as z:
             z.writestr("metrics.json", '{"metrics":{},"status":"fail"}')
         self.assertEqual(extract(buf.getvalue())["values"], {})
+
+    def test_signal_labels(self):
+        from signals_ci import classify
+        self.assertEqual(classify(b"torch.npu.OutOfMemoryError: NPU out of memory"),"oom")
+        self.assertEqual(classify(b"AssertionError: score too low"),"assert")
+        self.assertEqual(classify(b"ModuleNotFoundError: No module named sample"),"dependency")
+        self.assertEqual(classify(b"Run test"),"unknown")
