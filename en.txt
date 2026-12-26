@@ -324,3 +324,7 @@
 首跑=First attempt
 首跑失败=First attempt failed
 首跑通过率=First pass rate
+七日周报=Weekly report
+性能告警=Performance alerts
+卡时估算=Card-hours
+版本对比=Compare runs

@@ -145,6 +145,10 @@ if __name__ == "__main__":
     data = sorted((normalize(r) if "jobs" in r else r for r in raw), key=lambda r: r["date"])
     if not data:
         raise ValueError("No scheduled runs")
+    from versions import enrich
+    from reporting import publish
+    if '--sample' not in sys.argv:
+        enrich(data)
     from metrics import measurements
     from signals_ci import signals
     hints = {} if '--sample' in sys.argv else signals(data)
@@ -156,6 +160,7 @@ if __name__ == "__main__":
         enrich_pr(feeds["pr"], api, jobs_for)
     if samples:
         archive_metrics(data, samples)
+    publish(data, samples)
     stamp = datetime.now(timezone.utc).isoformat() if "--sample" not in sys.argv else "2026-12-26T03:12:00Z"
     Path("site/data.js").write_text("const archive=" + json.dumps(data, ensure_ascii=False)
         + ";const stamp=" + json.dumps(stamp) + ";const feeds=" + json.dumps(feeds) + ";const samples=" + json.dumps(samples) + ";const hints=" + json.dumps(hints) + ";", encoding="utf8")

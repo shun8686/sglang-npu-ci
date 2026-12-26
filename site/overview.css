@@ -95,3 +95,31 @@ aside a.selected,aside a:hover{background:#e1f5f1;color:#05695d;text-decoration:
 .level0{background:#f2f5f9;color:#7b899b}.level1{background:#dcf5ed}.level2{background:#ace5d5}.level3{background:#62c3af}.level4{background:#137f77;color:white}.level5{background:#134357;color:white}
 .prList{max-width:280px;max-height:180px;overflow:auto;white-space:normal}
 @media(max-width:600px){nav{gap:6px;padding:0 8px}nav a{font-size:12px}nav b{font-size:12px}nav i{display:none}nav{height:auto;min-height:58px}}
+#theme{font-size:20px;line-height:1;background:#24425b;color:white;border:1px solid #688394;padding:5px 8px}
+#theme:hover{background:#346183}
+#report .chartPick label{min-width:0;max-width:100%}
+#report .chartPick label select{max-width:96%}
+#report a[download]{padding:8px 12px;border-radius:7px;background:#e4f5f2;color:#05695d}
+aside a{padding:7px 12px}
+@media(min-width:1001px){aside{position:fixed;left:max(16px,calc(50vw - 675px));top:82px;max-height:calc(100vh - 96px);overflow:auto}}
+.dark{color-scheme:dark}
+.dark body{background:#101924;color:#e5effa}
+.dark header{background:#101e2f;border-bottom:1px solid #2a3c51}
+.dark :is(.panel,article,aside,select,input,button,#dailyText,#grid th,#grid td:first-child,#summary a,#operations a){background:#192738;border-color:#304256;color:#e2edf6}
+.dark :is(p,small,th,footer,aside b,.jump){color:#a9bfd5}
+.dark :is(a,summary){color:#8dc7ff}
+.dark :is(#summary,#operations) strong{color:#edf5ff}
+.dark :is(td,th,.alert,.record){border-color:#304256}
+.dark :is(.count,.other,.level0){background:#283a50;color:#bccfe4}
+.dark :is(article div,.bin div){background:#34485b}
+.dark :is(aside a.selected,aside a:hover,button.active,button:hover,#report a[download]){background:#124840;color:#93efda}
+.dark tr:hover,.dark #grid .chosen{background:#223d55}
+.dark :is(.red){color:#ff9a94}
+.dark .bad{background:#522e36;color:#ffb7ae}
+.dark .ok{background:#12483f;color:#87eacb}
+.dark .live{background:#534323;color:#ffdc8a}
+.dark #heat :is(.level1,.level2,.level3){color:#102635}
+.dark svg text{fill:#b7cce0}
+.dark svg path[stroke="#dce5ec"],.dark svg path[stroke="#dfe6eb"]{stroke:#364c62}
+.dark #report circle[fill="#087f75"],.dark #report circle[fill="#078373"]{fill:#62dbb8}
+@media(max-width:460px){nav a:first-of-type{font-size:0}nav a:first-of-type:after{content:"GitHub ↗";font-size:12px}#theme{font-size:16px}}

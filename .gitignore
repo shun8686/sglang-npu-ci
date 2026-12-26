@@ -9,3 +9,4 @@ site/extra.js
 site/en/
 upstream/
 validate_local.py
+site/*.md

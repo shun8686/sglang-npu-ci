@@ -96,3 +96,11 @@
 - 失败分析在窗口内回溯至本段最早观测到的失败，最近七个相邻提交区间可展开提交标题提及的 PR。星号为平台或模型关键词匹配，不代表因果。非相邻区间仍可跳转完整差异页。
 - Runner 热力图按 Job 创建的北京时间、星期与两小时时段显示 P95，单元格标注样本数。A3、A5、多机沿用原有分组。
 - [English](https://shun8686.github.io/sglang-npu-ci/en/) 与中文共用同一数据快照。构建通过 english.py 和 en.txt 生成静态英文文件。可用 python -c "from english import build_english; build_english()" 重新生成。语言切换保留专题，筛选回到默认值。在线采集需工作流检出 upstream 子目录，本地没有上游源码时只显示其余模块。
+
+## 报告、资源和版本
+
+- 每次成功构建都会更新 [日报](https://shun8686.github.io/sglang-npu-ci/daily.md) 和 [周报](https://shun8686.github.io/sglang-npu-ci/weekly.md)，中英文各一份。以最近完成的运行创建日期为截止日期，北京时间，七个自然日与前七日比较，缺跑不补零。仅发布在 Pages，不外发。
+- [性能告警](https://shun8686.github.io/sglang-npu-ci/#alertsView) 逐项核对报告基线。按同名 Job、平台、配置 CANN 和报告阈值取最多七次先前成功的正值，至少五次才计算中位数。吞吐下降超过 5% 或 TTFT、TPOT 上升超过 10% 时标记回退。未知版本仅核对报告阈值。该信号只供排查，不能隔离模型和驱动变化。
+- [卡时](https://shun8686.github.io/sglang-npu-ci/#cost) 只汇总已结束轮次的成功和失败类测试。卡数优先取该 SHA 的 Runner 规格，其次取单机套件名或多机名称的独立数字 P 段。未识别的配置不进入估算。以整分钟执行时长乘卡数，包含准备时间，不计排队、取消和被重跑替换的尝试。结果不能用于实际计费。
+- [版本对比](https://shun8686.github.io/sglang-npu-ci/#compare) 按 SHA 读取默认镜像 CANN 标记并缓存，缺失显示空值。对照同名 Job 的状态、耗时和共同指标，变化量按 B 减 A 计算。不同配置之间的差异不能直接归因于 CANN。
+- 顶栏可以手动切换明暗模式，首次访问跟随系统，后续按浏览器本地偏好显示。

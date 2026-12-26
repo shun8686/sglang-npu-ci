@@ -136,3 +136,45 @@ class DashboardTests(TestCase):
             pair=inventory.candidates([dict(sha="a"),dict(sha="b")])["a...b"]
         self.assertEqual(pair["topics"]["42"],["glm","npu"])
         self.assertEqual(pair["pr"],[42])
+
+    def test_declared_runner_and_card_fallback(self):
+        from versions import parse_workflow
+        from reporting import card_count
+        wf = """  nightly-test-1-npu-a3:
+    name: nightly-test-1-npu-a3
+    with:
+      runner_config: linux-aarch64-a3-2-
+  multi:
+    uses: ./.github/workflows/nightly-test-npu-e2e-multi-node.yml
+    matrix:
+      - name: sample_1p1d_16p_test
+    image: needs.set-image-config.outputs.image_a3
+"""
+        cfg = parse_workflow(wf)
+        self.assertEqual(cfg["multi"]["sample_1p1d_16p_test"], "A3")
+        self.assertEqual(card_count({"config":cfg}, [1,"nightly-test-1-npu-a3 (0)","success","A3"]), (2,"runner"))
+        self.assertEqual(card_count({}, [2,"x_1p1d_16p_test","success","多机"]), (16,"name"))
+        self.assertEqual(card_count({}, [3,"x_1p1d_test","success","多机"]), (None,None))
+
+    def test_median_alerts_do_not_mix_versions(self):
+        from reporting import analyze
+        runs=[dict(tests=[[i,"test","success","A3",1]],result="success",
+                   config={"cann":{"A3":"9.2" if i<6 else "9.3"}}) for i in range(7)]
+        samples={str(i):dict(values={"ttft":100 if i<5 else 120},baseline={"ttft":115}) for i in range(7)}
+        analyze(runs,samples)
+        self.assertEqual(runs[5]["checks"][0][6:],[True,True,5])
+        self.assertEqual(runs[6]["checks"][0][6:],[True,False,0])
+        self.assertIsNone(runs[4]["checks"][0][4])
+
+    def test_weekly_calendar_boundary(self):
+        from reporting import publish
+        import tempfile
+        from pathlib import Path
+        runs=[dict(id=i, date=f"2026-12-{i:02}T16:15:00Z",sha="abc",tests=[[i,"test","success","A3",2]],result="success") for i in [1,2,8,9]]
+        runs[-1]["result"]=None
+        with tempfile.TemporaryDirectory() as td:
+            publish(runs,{},Path(td))
+            report=Path(td,"weekly.md").read_text(encoding="utf8")
+            self.assertIn("2026-12-03 – 2026-12-09",report)
+            self.assertIn("(2/2)",report)
+            self.assertIn("(1/1)",Path(td,"en/daily.md").read_text(encoding="utf8"))
