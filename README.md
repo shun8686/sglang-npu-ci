@@ -1,5 +1,14 @@
 # SGLang NPU CI 看板方案
 
+## 当前版本
+
+[在线首页](https://shun8686.github.io/sglang-npu-ci/) · [部署记录](https://github.com/shun8686/sglang-npu-ci/actions/workflows/pages.yml)
+
+- Nightly 异常按选中日期往前查最近 7 轮窗口内同名 Job。仅成功与失败类参与比较，略过缺测、取消和跳过。首个样本失败单独标记。代码差异链接仅用于排查。
+- 工作流总览独立显示最近 100 次 PR 运行、10 次 Release 标签推送和各 14 次 main 定时运行（PR 巡检、Nightly 镜像、精准选测基线、算子）。色条最多 14 次，详情按新到旧展开。PR 计数不去重，可能包含仅通过门禁的运行。镜像和基线只反映工作流结论。
+- 附加来源不可用时单独标记，核心 Nightly 采集失败时保留上次发布。页面打开时如快照超过两小时会提示。运行 python -m unittest 检查采集口径。
+- 下文包含后续规划。长期归档、PR 首跑、精度性能与真实覆盖率尚未上线。
+
 ## 目标和边界
 
 值班同学打开首页，30 秒内能判断哪一轮异常、哪个分片首次变红、是否需要找模型或基础设施负责人，并能跳到对应 Actions Job。贡献者能查 PR 实际跑了哪些测试。版本负责人能查目标环境最近一次通过的精度、性能和镜像组合。
@@ -8,7 +17,7 @@
 
 ## 交付状态
 
-运行 python collect.py 生成 site/data.js 后，可离线打开 site/index.html。原型只实现 main 定时 Nightly 最近 7 次、最新结果、A3/A5 单机与多机、分片矩阵、筛选、耗时及 Job 链接。点击日期下拉切换摘要，表格筛选不改变摘要。模型可在多机 Job 名中搜索，单机分片无法据此推断全部模型。源码检查基于本地 sglang 05be8e4ea8，运行结果按各自 SHA。[访问个人看板](https://shun8686.github.io/sglang-npu-ci/)。
+运行 python collect.py 生成 site/data.js 后，可离线打开 site/index.html。目前支持 main 定时 Nightly 最近 7 次、最新结果、A3/A5 单机与多机、分片矩阵、筛选、耗时及 Job 链接。点击日期下拉切换摘要，表格筛选不改变摘要。模型可在多机 Job 名中搜索，单机分片无法据此推断全部模型。源码检查基于本地 sglang 05be8e4ea8，运行结果按各自 SHA。[访问个人看板](https://shun8686.github.io/sglang-npu-ci/)。
 
 2026-12-20 至 25 日六轮均失败，153/180 测试 Job 通过。12 月 25 日 27/30，单机 A3 12/14、A5 1/1、多机 14/15。26 日采样时仍在跑。12 月 24 日有重跑，不能用最新结果推断首跑稳定性。可复核 [25 日运行](https://github.com/sgl-project/sglang/actions/runs/51621171189) 和 [24 日运行](https://github.com/sgl-project/sglang/actions/runs/51377200404)。
 
@@ -32,7 +41,7 @@
 1. 当前 Python 标准库 + gh 每次读 7 个 run，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每小时第 17、47 分钟计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。当前无长期归档。
 2. 正式版按 updated_at 增量采集并回扫最近 48 小时，重新检查未结束和重跑的 run。PR 先拉 run，再对变更项读 jobs。处理分页、限流退避和重试。每天补漏，连续两次未刷新显示过期。按月压缩归档到独立数据分支，单独授予归档任务写权限。Pages 仅发布最近 30 天详情、90 天趋势和月汇总，按需加载。避免源仓修改触发循环。
 3. 事实表主键 repo + run_id + attempt + job_id，保留 event、head_sha、status、conclusion、各时间戳和来源 URL。稳定任务键采用 workflow + suite + platform + topology + partition + case_id，改名维护别名。原型按名称末段匹配，正式版应检测重名和未解析项，防止静默丢数据。
-4. 原型通过率 = success / (success + failure + timed_out + startup_failure + action_required)，取消、跳过、未完成不进分母，分母为零显示未知。正式版把审批阻塞与执行失败分开。整轮结论取 GitHub 原值。全量首跑、重跑恢复、最终通过分别统计。同 SHA 重跑恢复是疑似不稳定信号，不能直接归因。
+4. 原型通过率 = success / (success + failure + timed_out + startup_failure)，取消、跳过、未完成不进分母，分母为零显示未知。正式版把审批阻塞与执行失败分开。整轮结论取 GitHub 原值。全量首跑、重跑恢复、最终通过分别统计。同 SHA 重跑恢复是疑似不稳定信号，不能直接归因。
 5. 报告建议新增小型 npu-result-v1.json，字段包括 schema_version、case_id、status、model_revision、dataset、hardware、cards、topology、image_digest、cann、torch_npu、kernel_version、workload、metrics、units、baselines、direction、failure_stage。失败也上传状态。现有 Kimi dummy 失败样本 metrics 和 baselines 为空，显示无测量，禁止填零。部分测试 artifact 只保留 7 天，应尽早采集。仅提取白名单数字和枚举，不公开原包、日志、机器名或内部地址。跨仓下载先验证 Actions 读取权限，必要时用限仓只读 GitHub App。
 6. 建议同配置最近 7 次有效测量中位数作为观察基准，至少 5 个样本，吞吐降超 5% 或延迟升超 10% 连续两次才提示，精度采用套件原阈值。版本切换标记断点。阈值需用历史数据校准，初期不作为合并门禁。
 
@@ -40,9 +49,8 @@
 
 - 将本目录作为独立仓库根目录，保留 .github/workflows/pages.yml、collect.py 和 site/。本地样本 night-*.json、verify.py 和 preview.png 可不发布。仓库 Settings → Pages → Source 选择 GitHub Actions，main 分支手动运行 NPU dashboard。预期入口 https://shun8686.github.io/sglang-npu-ci/ 。检查组织 Pages 政策、跨仓读取、部署环境限制及 Actions 版本兼容性。尚未在目标组织执行。
 - 本地刷新需 Python 3.11+ 和已登录的 gh，运行 python collect.py。python collect.py --sample 使用本地固定样本（仓库未附带）。verify.py 需要 Playwright 和 Edge，针对固定样本测试。正式部署前增加无数据、重跑、分页、取消、跳过、任务重名及字段漂移测试。
-- 估算按一名熟悉 CI 的工程师，权限等待另计。第 1 周用 3–5 人日完成 Pages、异常列表、PR 和镜像摘要、基线新鲜度。抽查至少 3 轮与 Actions 逐项一致，无重复统计，失败可一步跳转。
+- 估算按一名熟悉 CI 的工程师，权限等待另计。原计划第 1 周用 3–5 人日完成 Pages、异常列表、PR 和镜像摘要、基线新鲜度。抽查至少 3 轮与 Actions 逐项一致，无重复统计，失败可一步跳转。
 - 第 2–3 周用 5–10 人日完成历史归档、首跑与重跑、模型清单和一组精度与性能试点。验收要求能从曲线追到测试配置和原始运行，缺失数据不产生回退。
 - 第 4 周起按权限与数据质量排期。CI 维护者负责采集和口径，模型负责人维护目标矩阵，基础设施团队提供资源汇总。先小范围验证告警，再决定是否接入自动处置。
 
 参考 [上游工作流](https://github.com/sgl-project/sglang/tree/main/.github/workflows)、[Jobs API](https://docs.github.com/en/rest/actions/workflow-jobs)、[Artifacts API](https://docs.github.com/en/rest/actions/artifacts)、[Pages 工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。
-
