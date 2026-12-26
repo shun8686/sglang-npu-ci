@@ -326,5 +326,77 @@
       }
     },
     "sha": "29b0d26f62815a5d2e51cdc7ac3a78ddc9c7db8c"
+  },
+  "160714740987": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "deepseek_v4_flash_w8a8_1p1d_16p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17926008172,
+      "baseline": {
+        "throughput": 964.864,
+        "tpot": 20.0,
+        "ttft": 7000.0
+      },
+      "values": {
+        "throughput": 1011.5072,
+        "tpot": 17.8,
+        "ttft": 5767.2
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160729355585": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "deepseek_v4_flash_0731_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17929573049,
+      "baseline": {
+        "accuracy": 0.874
+      },
+      "values": {
+        "accuracy": 0.9141
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160760014982": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "deepseek_v4_pro_0813_w4a8_1p1d_32p_gpqa",
+    "result": "failure",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17931208293,
+      "baseline": {
+        "accuracy": 0.85
+      },
+      "values": {
+        "accuracy": 0.0
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160770790088": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17933316936,
+      "baseline": {
+        "throughput": 1400.0,
+        "tpot": 20.0,
+        "ttft": 10000.0
+      },
+      "values": {
+        "throughput": 1610.0945,
+        "tpot": 17.3,
+        "ttft": 7429.5
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
   }
 }
