@@ -466,5 +466,41 @@
       }
     },
     "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "161246459402": {
+    "date": "2026-12-27T16:05:34Z",
+    "job": "deepseek_v4_flash_w8a8_1p1d_16p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 52134850847,
+    "sample": {
+      "artifact": 17992295878,
+      "baseline": {
+        "throughput": 964.864,
+        "tpot": 20.0,
+        "ttft": 7000.0
+      },
+      "values": {
+        "throughput": 1297.4069,
+        "tpot": 17.3,
+        "ttft": 5292.1
+      }
+    },
+    "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
+  },
+  "161259626555": {
+    "date": "2026-12-27T16:05:34Z",
+    "job": "deepseek_v4_flash_0731_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 52134850847,
+    "sample": {
+      "artifact": 17993152149,
+      "baseline": {
+        "accuracy": 0.9
+      },
+      "values": {
+        "accuracy": 0.965
+      }
+    },
+    "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
   }
 }
