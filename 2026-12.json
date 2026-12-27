@@ -398,5 +398,39 @@
       }
     },
     "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160789859993": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_in128k_out1k_prefix100_20ms",
+    "result": "success",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17934543414,
+      "baseline": {
+        "throughput": 670.56,
+        "tpot": 20.0
+      },
+      "values": {
+        "throughput": 689.433,
+        "tpot": 17.2
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160802496628": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_gpqa",
+    "result": "failure",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17940721935,
+      "baseline": {
+        "accuracy": 0.912
+      },
+      "values": {
+        "accuracy": 0.8838
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
   }
 }
