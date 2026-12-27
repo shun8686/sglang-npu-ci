@@ -432,5 +432,21 @@
       }
     },
     "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
+  },
+  "160962423693": {
+    "date": "2026-12-26T16:05:29Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1_prefill",
+    "result": "success",
+    "run": 51972598113,
+    "sample": {
+      "artifact": 17956512114,
+      "baseline": {
+        "ttft": 20000.0
+      },
+      "values": {
+        "ttft": 13335.2
+      }
+    },
+    "sha": "5e7e60ed1ad2eb6bd01f959ffd6b85239544dac3"
   }
 }
