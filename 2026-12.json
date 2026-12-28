@@ -622,5 +622,25 @@
       }
     },
     "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
+  },
+  "161896223396": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "deepseek_v4_flash_w8a8_1p1d_16p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18070984081,
+      "baseline": {
+        "throughput": 964.864,
+        "tpot": 20.0,
+        "ttft": 7000.0
+      },
+      "values": {
+        "throughput": 1288.1691,
+        "tpot": 15.9,
+        "ttft": 4755.9
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
   }
 }
