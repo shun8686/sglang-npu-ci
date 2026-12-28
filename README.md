@@ -71,7 +71,7 @@
 
 ## 数据与部署
 
-1. 当前 Python 标准库 + gh 每次读取 90 个 run 的元数据，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每小时第 17、47 分钟计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。精度与性能数值已按月归档。PR 与 Nightly 的完整 Job 明细仍按窗口展示。
+1. 当前 Python 标准库 + gh 每次读取 90 个 run 的元数据，分页读最新 Jobs，生成静态 data.js。纯 HTML/CSS/JS 用相对路径，浏览器无 token。每天北京时间 03:15、07:15、11:15、15:15、19:15、23:15 计划刷新，实际以页脚时间为准。采集失败阻止部署，沿用上次成功页面。精度与性能数值已按月归档。PR 与 Nightly 的完整 Job 明细仍按窗口展示。
 2. 正式版按 updated_at 增量采集并回扫最近 48 小时，重新检查未结束和重跑的 run。PR 先拉 run，再对变更项读 jobs。处理分页、限流退避和重试。每天补漏，连续两次未刷新显示过期。按月压缩归档到独立数据分支，单独授予归档任务写权限。Pages 仅发布最近 30 天详情、90 天趋势和月汇总，按需加载。避免源仓修改触发循环。
 3. 事实表主键 repo + run_id + attempt + job_id，保留 event、head_sha、status、conclusion、各时间戳和来源 URL。稳定任务键采用 workflow + suite + platform + topology + partition + case_id，改名维护别名。历史分片按名称末段匹配，正式版应检测重名和未解析项，防止静默丢数据。
 4. 原型通过率 = success / (success + failure + timed_out + startup_failure)，取消、跳过、未完成不进分母，分母为零显示未知。正式版把审批阻塞与执行失败分开。整轮结论取 GitHub 原值。全量首跑、重跑恢复、最终通过分别统计。同 SHA 重跑恢复是疑似不稳定信号，不能直接归因。
