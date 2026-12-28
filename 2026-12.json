@@ -588,5 +588,39 @@
       }
     },
     "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
+  },
+  "161348771780": {
+    "date": "2026-12-27T16:05:34Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1_prefill",
+    "result": "success",
+    "run": 52134850847,
+    "sample": {
+      "artifact": 18005131375,
+      "baseline": {
+        "ttft": 20000.0
+      },
+      "values": {
+        "ttft": 13479.5
+      }
+    },
+    "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
+  },
+  "161365501311": {
+    "date": "2026-12-27T16:05:34Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1k_decode_prefix",
+    "result": "failure",
+    "run": 52134850847,
+    "sample": {
+      "artifact": 18007441677,
+      "baseline": {
+        "throughput": 100.0,
+        "tpot": 30.0
+      },
+      "values": {
+        "throughput": 50.9231,
+        "tpot": 74.2
+      }
+    },
+    "sha": "699b344fc796b024ac3a96d2e6a167d23645d96d"
   }
 }
