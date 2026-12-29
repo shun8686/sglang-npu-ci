@@ -642,5 +642,125 @@
       }
     },
     "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "161917199901": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "deepseek_v4_flash_0731_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18073379562,
+      "baseline": {
+        "accuracy": 0.9
+      },
+      "values": {
+        "accuracy": 0.98
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "161934431332": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "deepseek_v4_pro_0813_w4a8_1p1d_32p_gpqa",
+    "result": "failure",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18076257415,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.0
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "161948793101": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18078489290,
+      "baseline": {
+        "throughput": 1400.0,
+        "tpot": 20.0,
+        "ttft": 10000.0
+      },
+      "values": {
+        "throughput": 1604.3619,
+        "tpot": 17.5,
+        "ttft": 7575.4
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "161975655921": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_in128k_out1k_prefix100_20ms",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18082986087,
+      "baseline": {
+        "throughput": 670.56,
+        "tpot": 20.0
+      },
+      "values": {
+        "throughput": 720.6875,
+        "tpot": 16.8
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "161996817468": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18085500529,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.99
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "162054202209": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "kimi_k3_w4a8_32p_gpqa",
+    "result": "success",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18097799128,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.985
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
+  },
+  "162150092181": {
+    "date": "2026-12-28T16:06:03Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1k_decode_prefix",
+    "result": "failure",
+    "run": 52332886488,
+    "sample": {
+      "artifact": 18104747484,
+      "baseline": {
+        "throughput": 100.0,
+        "tpot": 30.0
+      },
+      "values": {
+        "throughput": 52.5516,
+        "tpot": 72.3
+      }
+    },
+    "sha": "c986253d154ce5ef53346d18f13163242b45aa61"
   }
 }
