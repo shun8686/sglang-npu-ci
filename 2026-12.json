@@ -904,5 +904,91 @@
       }
     },
     "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
+  },
+  "163474893682": {
+    "date": "2026-12-30T16:08:27Z",
+    "job": "deepseek_v4_pro_0813_w4a8_1p1d_32p_gpqa",
+    "result": "success",
+    "run": 52788140362,
+    "sample": {
+      "artifact": 18266759168,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.97
+      }
+    },
+    "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
+  },
+  "163496360896": {
+    "date": "2026-12-30T16:08:27Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 52788140362,
+    "sample": {
+      "artifact": 18272880110,
+      "baseline": {
+        "throughput": 1400.0,
+        "tpot": 20.0,
+        "ttft": 10000.0
+      },
+      "values": {
+        "throughput": 1581.3599,
+        "tpot": 17.4,
+        "ttft": 7230.2
+      }
+    },
+    "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
+  },
+  "163525912218": {
+    "date": "2026-12-30T16:08:27Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_in128k_out1k_prefix100_20ms",
+    "result": "success",
+    "run": 52788140362,
+    "sample": {
+      "artifact": 18274221302,
+      "baseline": {
+        "throughput": 670.56,
+        "tpot": 20.0
+      },
+      "values": {
+        "throughput": 719.0771,
+        "tpot": 17.1
+      }
+    },
+    "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
+  },
+  "163546615017": {
+    "date": "2026-12-30T16:08:27Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 52788140362,
+    "sample": {
+      "artifact": 18274964916,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.995
+      }
+    },
+    "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
+  },
+  "163641846883": {
+    "date": "2026-12-30T16:08:27Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1_prefill",
+    "result": "success",
+    "run": 52788140362,
+    "sample": {
+      "artifact": 18289102130,
+      "baseline": {
+        "ttft": 20000.0
+      },
+      "values": {
+        "ttft": 13927.5
+      }
+    },
+    "sha": "34b9b94ef1ebd29d44ba0782a754db7bde6fe450"
   }
 }
