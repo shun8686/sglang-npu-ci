@@ -1026,5 +1026,91 @@
       }
     },
     "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164160298766": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "deepseek_v4_pro_0813_w4a8_1p1d_32p_gpqa",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18352364715,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.975
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164175461076": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18353709270,
+      "baseline": {
+        "throughput": 1400.0,
+        "tpot": 20.0,
+        "ttft": 10000.0
+      },
+      "values": {
+        "throughput": 1598.9321,
+        "tpot": 17.3,
+        "ttft": 7391.3
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164196128265": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_in128k_out1k_prefix100_20ms",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18356538359,
+      "baseline": {
+        "throughput": 670.56,
+        "tpot": 20.0
+      },
+      "values": {
+        "throughput": 710.7857,
+        "tpot": 13.9
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164211799870": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18358813774,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 1.0
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164230869054": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_dcp_gpqa",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18361398761,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.99
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
   }
 }
