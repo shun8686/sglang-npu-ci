@@ -1112,5 +1112,55 @@
       }
     },
     "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164270192166": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "kimi_k3_w4a8_32p_gpqa",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18370589152,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.995
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164320518911": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1_prefill",
+    "result": "success",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18373266215,
+      "baseline": {
+        "ttft": 20000.0
+      },
+      "values": {
+        "ttft": 13741.7
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
+  },
+  "164336906085": {
+    "date": "2026-12-31T16:08:40Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1k_decode_prefix",
+    "result": "failure",
+    "run": 52996685092,
+    "sample": {
+      "artifact": 18374919965,
+      "baseline": {
+        "throughput": 100.0,
+        "tpot": 30.0
+      },
+      "values": {
+        "throughput": 80.7799,
+        "tpot": 31.6
+      }
+    },
+    "sha": "8a5cc3c8d9e00dbf653618e098e959392230947d"
   }
 }
