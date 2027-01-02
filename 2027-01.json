@@ -120,5 +120,23 @@
       }
     },
     "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
+  },
+  "164821230947": {
+    "date": "2027-01-01T16:08:11Z",
+    "job": "kimi_k3_w4a8_32p_mix_in128k_out1k_decode_prefix",
+    "result": "success",
+    "run": 53163544834,
+    "sample": {
+      "artifact": 18435679734,
+      "baseline": {
+        "throughput": 100.0,
+        "tpot": 30.0
+      },
+      "values": {
+        "throughput": 135.4862,
+        "tpot": 25.3
+      }
+    },
+    "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
   }
 }
