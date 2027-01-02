@@ -50,5 +50,75 @@
       }
     },
     "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
+  },
+  "164688229725": {
+    "date": "2027-01-01T16:08:11Z",
+    "job": "glm_5_3_w8a8_1p1d_32p_in128k_out1k_prefix90_20ms",
+    "result": "success",
+    "run": 53163544834,
+    "sample": {
+      "artifact": 18421355101,
+      "baseline": {
+        "throughput": 1400.0,
+        "tpot": 20.0,
+        "ttft": 10000.0
+      },
+      "values": {
+        "throughput": 1586.935,
+        "tpot": 17.4,
+        "ttft": 7114.3
+      }
+    },
+    "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
+  },
+  "164706185922": {
+    "date": "2027-01-01T16:08:11Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_in128k_out1k_prefix100_20ms",
+    "result": "success",
+    "run": 53163544834,
+    "sample": {
+      "artifact": 18422287145,
+      "baseline": {
+        "throughput": 670.56,
+        "tpot": 20.0
+      },
+      "values": {
+        "throughput": 760.9311,
+        "tpot": 14.6
+      }
+    },
+    "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
+  },
+  "164720749659": {
+    "date": "2027-01-01T16:08:11Z",
+    "job": "glm_5_3_flash_w8a8_1p1d_16p_gpqa",
+    "result": "success",
+    "run": 53163544834,
+    "sample": {
+      "artifact": 18424346564,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.99
+      }
+    },
+    "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
+  },
+  "164766673489": {
+    "date": "2027-01-01T16:08:11Z",
+    "job": "kimi_k3_w4a8_32p_gpqa",
+    "result": "success",
+    "run": 53163544834,
+    "sample": {
+      "artifact": 18432269509,
+      "baseline": {
+        "accuracy": 0.92
+      },
+      "values": {
+        "accuracy": 0.995
+      }
+    },
+    "sha": "fdcc10c123002d529252840d190e0f2f3b0f255a"
   }
 }
